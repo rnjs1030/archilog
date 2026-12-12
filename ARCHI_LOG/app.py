@@ -27,6 +27,11 @@ st.set_page_config(page_title="ARCHI.LOG", page_icon="▦", layout="wide",
                    initial_sidebar_state="expanded")
 
 # ------------------------------------------------------------------
+# ★ 메뉴 맨 아래에 표시할 내 정보 — 이 한 줄만 바꾸면 됩니다
+# ------------------------------------------------------------------
+STUDENT_LABEL = "학번 ○○○○○○○○  ·  이름 ○○○"
+
+# ------------------------------------------------------------------
 # 디자인 토큰
 # ------------------------------------------------------------------
 BG = "#F4F4F2"      # 바깥 바탕
@@ -102,10 +107,7 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .ph { width:100%; border-radius:18px; display:flex; align-items:flex-end; padding:18px;
       color:#fff; font-size:18px; font-weight:700; letter-spacing:-0.01em; }
 .stImage img { border-radius:18px; }
-/* 아카이브 카드 사진만 흑백 → 마우스를 올리면 원래 색 (그래프는 제외) */
-div[class*="st-key-card"] .stImage img { filter:grayscale(100%); transition:filter .35s ease; }
-div[class*="st-key-card"]:hover .stImage img { filter:grayscale(0%); }
-@media (prefers-reduced-motion: reduce) { div[class*="st-key-card"] .stImage img { transition:none; } }
+
 
 /* ===== 히어로: 컨테이너 배경에 사진을 깔고 그 위에 글자·버튼 ===== */
 .st-key-hero { border-radius:24px; min-height:460px; padding:56px 56px 48px 56px !important;
@@ -152,6 +154,26 @@ div[class*="st-key-card"] .stButton>button:hover { background:@INK@; color:#fff;
 .notice { background:@SOFT@; border-radius:14px; padding:14px 18px; font-size:14px; line-height:1.75; color:@SUB@; }
 .notice b { color:@INK@; }
 
+/* ===== 사진 올리기: 점선 드래그 & 드롭 칸 ===== */
+[data-testid="stFileUploaderDropzone"] { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; min-height:210px; padding:28px 20px !important; border:2px dashed #A8A8A4 !important; border-radius:16px !important;
+  background:#FAFAF8 !important; text-align:center; cursor:pointer; transition:border-color .2s, background .2s; }
+[data-testid="stFileUploaderDropzone"]:hover { border-color:@INK@ !important; background:#F2F2EF !important; }
+[data-testid="stFileUploaderDropzone"]::before { content:"📷"; font-size:34px; line-height:1; }
+[data-testid="stFileUploaderDropzone"] button { order:2; border-radius:10px !important; border:1px solid #BDBDB8 !important;
+  background:#FFFFFF !important; min-height:42px; padding:0 18px !important; }
+[data-testid="stFileUploaderDropzone"] button p { font-size:0 !important; }
+[data-testid="stFileUploaderDropzone"] button p::after { content:"내 컴퓨터에서 찾기"; font-size:15px; font-weight:600; color:@INK@; }
+[data-testid="stFileUploaderDropzone"] button [data-testid="stIconMaterial"] { color:@INK@ !important; }
+[data-testid="stFileUploaderDropzoneInstructions"] { order:3; }
+[data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderDropzoneInstructions"] div { width:100%; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-size:0 !important; white-space:normal !important; display:block; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::before { content:"버튼을 누르거나, 사진을 이곳에 끌어다 놓으세요 (드래그 & 드롭)";
+  display:block; font-size:14.5px; color:#2F5FA8; font-weight:500; margin-bottom:6px; white-space:normal; line-height:1.5; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::after { content:"JPG · PNG · WEBP  |  여러 장 가능  |  파일 1개당 최대 200MB";
+  display:block; font-size:13px; color:@SUB@; white-space:normal; line-height:1.5; }
+.upload-note { font-size:13px; color:#C0392B; line-height:1.6; margin-top:8px; }
+
 /* ===== 버튼 · 입력 ===== */
 .stButton>button, .stFormSubmitButton>button { border-radius:999px; min-height:44px; padding:0 20px;
   font-weight:600; border:1px solid @INK@; background:transparent; color:@INK@; }
@@ -177,9 +199,16 @@ section[data-testid="stSidebar"] > div { background:transparent; }
 [data-testid="stSidebarHeader"] { background:@INK@; padding:9px 14px 9px 20px !important; margin:0 !important;
   min-height:36px; height:36px; align-items:center; justify-content:space-between; }
 [data-testid="stSidebarHeader"]::before { content:"▂▄▆█    ARCHI·LOG    ▮▮▮▯"; white-space:pre;
-  font-family:var(--mono); font-size:11px; color:#EDEDED; letter-spacing:.04em; }
+  font-family:var(--mono); font-size:12px; font-weight:500; color:#FFFFFF; letter-spacing:.04em; }
 [data-testid="stSidebarHeader"] [data-testid="stLogoSpacer"] { display:none; }
-[data-testid="stSidebarHeader"] button, [data-testid="stSidebarHeader"] svg { color:#EDEDED !important; }
+[data-testid="stSidebarCollapseButton"] { display:flex !important; visibility:visible !important; opacity:1 !important; }
+[data-testid="stSidebarCollapseButton"] button { border-radius:8px; padding:2px; }
+[data-testid="stSidebarCollapseButton"] button:hover { background:rgba(255,255,255,.18); }
+[data-testid="stSidebarCollapseButton"] span { color:#FFFFFF !important; font-size:22px !important; }
+/* 메뉴를 접었을 때 다시 여는 버튼도 잘 보이게 */
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button {
+  background:@INK@ !important; border-radius:10px !important; }
+[data-testid="stExpandSidebarButton"] span, [data-testid="stSidebarCollapsedControl"] span { color:#FFFFFF !important; }
 [data-testid="stSidebarUserContent"] { padding:0 !important; counter-reset:menu; flex:1; display:flex; flex-direction:column; min-height:0; }
 [data-testid="stSidebarUserContent"] [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
 [data-testid="stSidebarUserContent"] > div { flex:1; display:flex; flex-direction:column; }
@@ -205,7 +234,7 @@ section[data-testid="stSidebar"] > div { background:transparent; }
   letter-spacing:.16em; color:#7A7A7A; margin:34px 0 8px 0; }
 .phone-foot { display:flex; justify-content:space-between;
   padding:15px 24px; border-top:1px solid @LINE@; background:#fff; font-family:var(--mono); font-size:12px; color:#555; }
-.phone-foot b { font-weight:500; text-decoration:underline; }
+.phone-foot { justify-content:center; font-size:12.5px; color:@INK@; letter-spacing:.02em; }
 
 @PILLS@
 </style>
@@ -222,13 +251,14 @@ st.markdown(build_css(), unsafe_allow_html=True)
 # ------------------------------------------------------------------
 # 상태 관리
 # ------------------------------------------------------------------
-if "posts" not in st.session_state:
-    st.session_state.posts = core.load_posts()
 st.session_state.setdefault("page", "FEED")
 st.session_state.setdefault("post_id", None)
 st.session_state.setdefault("form_round", 0)
 
-posts = st.session_state.posts
+# 화면이 바뀔 때마다 파일에서 새로 읽는다.
+# → 링크로 여러 사람이 동시에 접속해도 다른 사람이 방금 남긴 글·시선이 보이고,
+#   내가 저장할 때 다른 사람의 시선을 덮어쓰지 않는다.
+posts = core.load_posts()
 
 
 def commit(message=None):
@@ -279,8 +309,8 @@ def thumbnail(path, ratio=4 / 3, width=900):
 
 @st.cache_data(show_spinner=False)
 def photo_data_uri(path, ratio=16 / 9):
-    """사진을 흑백으로 바꿔 CSS 배경에 넣을 수 있는 문자열로 만든다."""
-    img = ImageOps.grayscale(thumbnail(path, ratio, 1600))
+    """사진을 CSS 배경에 넣을 수 있는 문자열로 만든다 (원래 색 그대로)."""
+    img = thumbnail(path, ratio, 1600)
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=82)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
@@ -297,7 +327,7 @@ def first_photo(post):
 def background_of(post, ratio=16 / 9):
     path = first_photo(post)
     if path:
-        return f'url("{photo_data_uri(path, ratio)}")'
+        return f"url('{photo_data_uri(path, ratio)}')"
     return PATTERNS[post["id"] % len(PATTERNS)]
 
 
@@ -339,7 +369,7 @@ with st.sidebar:
             go(page)
             st.rerun()
     st.markdown('<div class="phone-sign">Archi · Log</div>'
-                '<div class="phone-foot"><span>Select</span><span>Options</span><b>Exit</b></div>',
+                f'<div class="phone-foot">{esc(STUDENT_LABEL)}</div>',
                 unsafe_allow_html=True)
 
 if "flash" in st.session_state:
@@ -384,7 +414,7 @@ def page_feed():
 
     # --- 히어로 ---
     bg = background_of(hero) if hero else PATTERNS[0]
-    st.markdown(f'<style>.st-key-hero{{background:linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.55)),'
+    st.markdown(f'<style>.st-key-hero{{background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.5)),'
                 f'{bg};}}</style>', unsafe_allow_html=True)
     with st.container(key="hero"):
         st.markdown('<div class="h-xl">같은 건물,<br>다른 시선.</div>'
@@ -587,14 +617,13 @@ def page_write():
             st.markdown('<div class="h-m">01 · 사진</div>', unsafe_allow_html=True)
             files = st.file_uploader("내가 찍은 사진 (여러 장 가능)", key=f"files_{r}",
                                      type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
+            st.markdown('<div class="upload-note">※ 사진이 올라가지 않으면 파일 형식(JPG·PNG·WEBP)과 크기(200MB 이하)를 '
+                        '확인해 주세요. 휴대폰 사진(HEIC)은 JPG로 바꿔서 올려 주세요.</div>', unsafe_allow_html=True)
             if files:
                 cols = st.columns(2)
                 for i, f in enumerate(files[:4]):
                     cols[i % 2].image(ImageOps.fit(ImageOps.exif_transpose(Image.open(f)).convert("RGB"),
                                                    (400, 400)), width="stretch")
-            else:
-                st.markdown(f'<div class="ph" style="background:{PATTERNS[0]};aspect-ratio:1;font-size:15px">'
-                            '사진을 올리면 여기에 미리 보여요</div>', unsafe_allow_html=True)
     with right:
         with st.container(border=True, key="panel_w2"):
             st.markdown('<div class="h-m">02 · 어떤 건물인가요</div>', unsafe_allow_html=True)
