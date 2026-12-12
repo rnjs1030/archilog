@@ -16,6 +16,7 @@ ARCHI.LOG — 같은 건물, 다른 시선
 import base64
 import html
 import io
+import os
 
 import matplotlib.pyplot as plt
 import streamlit as st
@@ -125,25 +126,22 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; letter-spacing:-0.01em; color:@INK@; }
 .logo i { font-style:normal; width:30px; height:30px; border-radius:9px; background:@INK@; color:#fff; display:flex;
   align-items:center; justify-content:center; font-size:13px; font-weight:800; }
-.st-key-navlinks { gap:30px !important; }
-.st-key-navlinks .stButton>button { background:transparent !important; border:none !important; min-height:40px; padding:0 2px;
-  color:@SUB@; font-weight:500; border-radius:0; }
-.st-key-navlinks .stButton>button:hover, .st-key-navlinks .stButton>button[kind^="primary"]:hover { color:@INK@ !important; background:transparent !important; }
-.st-key-navlinks .stButton>button[kind^="primary"] { color:@INK@ !important; font-weight:700; box-shadow:inset 0 -2px 0 @INK@; }
-.st-key-navlinks .stButton>button p { color:inherit !important; }
-@media (max-width: 900px) { .st-key-navlinks { display:none; } }
 
 /* ===== 검색 카드 ===== */
 .st-key-searchbar { max-width:820px; margin:30px auto 0 auto; background:#fff; border:1px solid @LINE@; border-radius:22px;
   padding:14px 16px 14px 22px !important; box-shadow:0 14px 40px rgba(0,0,0,.08); }
 .st-key-searchbar label p { font-size:12.5px !important; color:@SUB@ !important; }
 .st-key-searchbar .stTextInput input, .st-key-searchbar [data-baseweb="select"] > div { background:@SOFT@ !important; border:none !important; }
-.st-key-searchbar .stTextInput > div > div, .st-key-searchbar [data-baseweb="select"] > div { min-height:42px; border-radius:12px !important; }
+.st-key-searchbar .stTextInput > div > div, .st-key-searchbar [data-baseweb="select"] > div {
+  height:40px !important; min-height:40px !important; box-sizing:border-box; border-radius:12px !important; }
+.st-key-searchbar .stTextInput input { height:38px !important; padding-top:0 !important; padding-bottom:0 !important; }
 .st-key-searchgo { align-items:center; }
-.st-key-searchgo .stButton button { width:42px !important; height:42px; min-height:42px; padding:0 !important; border-radius:50% !important;
+.st-key-searchgo .stButton button { width:40px !important; height:40px; min-height:40px; padding:0 !important; border-radius:50% !important;
   background:@INK@ !important; color:#fff !important; border:none !important; }
 .st-key-searchgo .stButton button:hover { background:#333 !important; }
-.st-key-searchgo .stButton button p { display:none; }
+.st-key-searchgo .stButton button p, .st-key-searchgo .stButton button [data-testid="stMarkdownContainer"] { display:none !important; }
+.st-key-searchgo .stButton button > div, .st-key-searchgo .stButton button span { display:flex !important; align-items:center;
+  justify-content:center; gap:0 !important; margin:0 !important; padding:0 !important; width:100%; height:100%; line-height:1 !important; }
 .st-key-searchgo .stButton button [data-testid="stIconMaterial"] { color:#fff !important; font-size:22px !important; margin:0 !important; }
 
 /* ===== 지도 영역 ===== */
@@ -184,8 +182,24 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .stImage img { border-radius:16px; }
 .ph { width:100%; border-radius:16px; display:flex; align-items:flex-end; padding:16px; color:#fff; font-size:16px; font-weight:600; }
 .big { font-size:46px; font-weight:600; letter-spacing:-0.03em; line-height:1; color:@INK@; }
-.st-key-soft_views, .st-key-soft_score { min-height:212px; gap:22px !important; }
-.chipgrid { display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:8px 8px; }
+.st-key-soft_views, .st-key-soft_score { min-height:250px; justify-content:space-between; gap:18px !important; }
+.st-key-soft_views { justify-content:flex-start !important; gap:16px !important; }
+.st-key-soft_views .chipgrid.plain { margin:16px 0 10px 0; }
+.st-key-soft_views .desc { margin-top:8px !important; }
+.soft-head { display:flex; align-items:center; gap:12px; }
+.soft-head i { font-style:normal; flex:0 0 40px; height:40px; border-radius:12px; background:@INK@; color:#fff; display:flex;
+  align-items:center; justify-content:center; font-size:16px; }
+.soft-head b { font-size:17px; font-weight:600; }
+.chipgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.chipgrid .view { justify-content:center; background:#FFFFFF; padding:8px 4px; border-radius:12px; }
+/* 예전 모양: 칸 없이 점 + 글자, 3칸씩 고르게 */
+.chipgrid.plain { gap:14px 8px; padding:0 2px; }
+.chipgrid.plain .view { justify-content:flex-start; background:transparent; padding:0; border-radius:0; font-size:14px; }
+.chipgrid.plain .view i { width:9px; height:9px; }
+.score-row { display:flex; align-items:flex-end; gap:14px; }
+.score-row .big { font-size:52px; }
+.score-row small { font-size:14px; color:@SUB@; padding-bottom:8px; }
+.score-row .seg { flex:1; margin:0 0 14px 0; height:10px; }
 .stack { position:relative; height:132px; width:226px; margin-left:auto; }
 .stack div { position:absolute; width:150px; height:105px; border-radius:14px; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.18);
   background-size:cover !important; background-position:center !important; }
@@ -373,7 +387,7 @@ def map_data_uri(width=1800, height=840, seed=7):
     rnd = random.Random(seed)
     S = 2
     W, H = width * S, height * S
-    img = Image.new("RGB", (W, H), "#F6F6F4")
+    img = Image.new("RGB", (W, H), "#F8F8F8")
     d = ImageDraw.Draw(img)
     u = 11 * S                                       # 1칸 = u 픽셀
     c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
@@ -387,7 +401,7 @@ def map_data_uri(width=1800, height=840, seed=7):
     for bi in range(-2, 12):
         for bj in range(-2, 12):
             x0, y0 = bi * (BLOCK + STREET), bj * (BLOCK + STREET)
-            d.polygon([P(x0, y0), P(x0 + BLOCK, y0), P(x0 + BLOCK, y0 + BLOCK), P(x0, y0 + BLOCK)], fill="#EFEFEC")
+            d.polygon([P(x0, y0), P(x0 + BLOCK, y0), P(x0 + BLOCK, y0 + BLOCK), P(x0, y0 + BLOCK)], fill="#F1F1F1")
             if rnd.random() < 0.08:                  # 가끔 빈 광장
                 continue
             cuts = sorted(rnd.sample(range(3, BLOCK - 2), rnd.choice([1, 2])))
@@ -403,12 +417,43 @@ def map_data_uri(width=1800, height=840, seed=7):
                     if rnd.random() < 0.35 and bw > 3 and bd > 3:
                         boxes.append((bx + 0.8, by + 0.8, bw * 0.55, bd * 0.6, h, h + rnd.choice([1.5, 2, 3])))
     boxes.sort(key=lambda bx: (bx[0] + bx[2] / 2 + bx[1] + bx[3] / 2, bx[4]))   # 먼 것부터 그리기
-    line = "#CBCBC7"
+
+    # 그림자: 건물 바닥 네 모서리 + 높이만큼 밀린 네 모서리를 감싸는 다각형을 바닥에 칠하고 흐리게
+    from PIL import ImageFilter
+
+    def hull(points):                                  # 볼록 껍질 (그림자 모양)
+        pts = sorted(set(points))
+        def cross(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        lower, upper = [], []
+        for pt in pts:
+            while len(lower) >= 2 and cross(lower[-2], lower[-1], pt) <= 0:
+                lower.pop()
+            lower.append(pt)
+        for pt in reversed(pts):
+            while len(upper) >= 2 and cross(upper[-2], upper[-1], pt) <= 0:
+                upper.pop()
+            upper.append(pt)
+        return lower[:-1] + upper[:-1]
+
+    shade = Image.new("L", (W, H), 0)
+    sd = ImageDraw.Draw(shade)
+    SX, SY = 0.95, 0.35                                # 빛 방향 → 그림자가 오른쪽 아래로
+    for (x, y, w, dp, z0, z1) in boxes:
+        if z0 > 0:
+            continue
+        foot = [(x, y), (x + w, y), (x + w, y + dp), (x, y + dp)]
+        moved = [(fx + z1 * SX, fy + z1 * SY) for fx, fy in foot]
+        sd.polygon(hull([P(fx, fy) for fx, fy in foot + moved]), fill=95)
+    shade = shade.filter(ImageFilter.GaussianBlur(9 * S))
+    img.paste(Image.new("RGB", (W, H), "#C4C4C4"), (0, 0), shade)
+    d = ImageDraw.Draw(img)
+    line = "#C8C8C8"
     for (x, y, w, dp, z0, z1) in boxes:
         d.polygon([P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1)],
-                  fill="#E3E3E0", outline=line, width=S)                        # 오른쪽 면
+                  fill="#E2E2E2", outline=line, width=S)                        # 오른쪽 면 (그늘)
         d.polygon([P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1)],
-                  fill="#EEEEEC", outline=line, width=S)                        # 왼쪽 면
+                  fill="#F0F0F0", outline=line, width=S)                        # 왼쪽 면
         d.polygon([P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1)],
                   fill="#FFFFFF", outline=line, width=S)                        # 지붕
     img = img.resize((width, height), Image.LANCZOS)
@@ -440,6 +485,29 @@ def view_tiles(counts, small=False, empty_text="아직 시선이 없습니다"):
     if not blocks:
         return f'<div class="empty">{esc(empty_text)}</div>'
     return f'<div class="vtiles{" sm" if small else ""}">{blocks}</div>'
+
+
+@st.cache_data(show_spinner=False)
+def upright(path, max_side=2000):
+    """휴대폰 사진의 회전 정보(EXIF)를 반영해 바르게 세운 사진 (상세 화면용, 너무 크면 줄임)"""
+    img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    img.thumbnail((max_side, max_side))
+    return img
+
+
+def upright_bytes(uploaded):
+    """올린 사진을 저장하기 전에 바르게 돌린다. 돌릴 필요가 없으면 원본 그대로."""
+    data = uploaded.getvalue()
+    try:
+        img = Image.open(io.BytesIO(data))
+        fixed = ImageOps.exif_transpose(img)
+        if fixed is img or img.getexif().get(0x0112, 1) == 1:     # 회전 정보 없음
+            return uploaded.name, data
+        buf = io.BytesIO()
+        fixed.convert("RGB").save(buf, format="JPEG", quality=90)
+        return os.path.splitext(uploaded.name)[0] + ".jpg", buf.getvalue()
+    except Exception:                                              # 사진을 못 읽으면 원본 저장
+        return uploaded.name, data
 
 
 @st.cache_data(show_spinner=False)
@@ -511,13 +579,7 @@ with st.sidebar:
 
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="large"):
     st.markdown('<div class="logo"><i>A</i>ARCHI.LOG</div>', unsafe_allow_html=True, width="content")
-    with st.container(key="navlinks", horizontal=True, horizontal_alignment="center",
-                      vertical_alignment="center", gap="medium", width="stretch"):
-        for page, label in MENU:
-            if st.button(label, key=f"top_{page}", width="content",
-                         type="primary" if page == current else "secondary"):
-                go(page)
-                st.rerun()
+    st.space("stretch")                                  # 로고와 버튼 사이를 벌림
     if st.button("＋ 기록하기", key="top_cta", type="primary", width="content"):
         go("WRITE")
         st.rerun()
@@ -564,8 +626,7 @@ def page_feed():
 
     # --- 큰 제목 (문장 안에 사진 알약) ---
     pill_bg = background_of(latest, ratio=1.8, width=300) if latest else PATTERNS[0]
-    st.markdown('<div class="gap-m"></div><div class="badge-top"><span><i></i>같은 건물, 다른 시선</span></div>'
-                '<div class="gap"></div>'
+    st.markdown('<div class="gap-m"></div>'
                 f'<h1 class="hero-title">내가 본 건축을 기록하고,<br>'
                 f'다른 <span class="hpill" style="background:{pill_bg}"></span> 시선과 비교하세요</h1>'
                 '<div class="lead">답사에서 찍은 건축 사진을 올리면, 다른 사람은 형태·빛·재료·동선·맥락·감정 중 '
@@ -629,20 +690,26 @@ def page_feed():
         with a:
             with st.container(key="soft_views"):
                 chips = "".join(view_badge(v) for v in core.VIEW_NAMES)
-                st.markdown(f'<div class="chipgrid">{chips}</div>', unsafe_allow_html=True)
-                st.markdown('<div class="card-title">6가지 관점</div>'
-                            '<p class="desc" style="font-size:14px;margin:4px 0 0 0">건축 비평에서 쓰는 기준으로 '
+                st.markdown('<div class="card-title" style="font-size:18px">6가지 관점</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="chipgrid plain">{chips}</div>', unsafe_allow_html=True)
+                st.markdown('<p class="desc" style="font-size:14px;margin:0">건축 비평에서 쓰는 기준으로 '
                             '내가 무엇을 먼저 봤는지 고릅니다.</p>', unsafe_allow_html=True)
         with b:
             with st.container(key="soft_score"):
                 top = debated[0] if debated else None
-                st.markdown(f'<div class="feat-row"><i>◎</i><div class="big" style="margin-left:auto">'
-                            f'{top[0] if top else 0}<span style="font-size:16px;color:{SUB};font-weight:500"> / 100</span></div></div>',
-                            unsafe_allow_html=True)
-                st.markdown('<div class="card-title">시선 다양성</div>'
-                            f'<p class="desc" style="font-size:14px;margin:4px 0 0 0">'
-                            f'{"가장 시선이 갈린 건물 · " + esc(top[1]["title"]) if top else "시선이 쌓이면 계산됩니다."}</p>',
-                            unsafe_allow_html=True)
+                st.markdown('<div class="soft-head"><i>◎</i><b>시선 다양성</b></div>', unsafe_allow_html=True)
+                if top:
+                    pc = core.to_percent(core.post_view_distribution(top[1]))
+                    seg = "".join(f'<div style="flex:{pc[v]} 1 0;background:{charts.VIEW_COLORS[v]}"></div>'
+                                  for v in core.VIEW_NAMES if pc[v] > 0)
+                    st.markdown(f'<div class="score-row"><span class="big">{top[0]}</span><small>/ 100</small>'
+                                f'<div class="seg">{seg}</div></div>', unsafe_allow_html=True)
+                    st.markdown(f'<p class="desc" style="font-size:14px;margin:0">가장 시선이 갈린 건물 · '
+                                f'<b style="color:{INK}">{esc(top[1]["title"])}</b></p>', unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="score-row"><span class="big">0</span><small>/ 100</small></div>'
+                                '<p class="desc" style="font-size:14px;margin:0">시선이 쌓이면 계산됩니다.</p>',
+                                unsafe_allow_html=True)
         with st.container(key="soft_recent"):
             recent = []
             for p in posts:
@@ -706,7 +773,7 @@ def page_detail():
     with left:
         found = [core.image_path(n) for n in post["images"] if core.image_path(n)]
         if found:
-            st.image(found[0], width="stretch")
+            st.image(upright(found[0]), width="stretch")
             if len(found) > 1:
                 thumbs = st.columns(min(len(found) - 1, 4))
                 for col, path in zip(thumbs, found[1:5]):
@@ -834,7 +901,8 @@ def page_write():
                 post = core.add_post(posts, title, content, author, my_view or "", building,
                                      architect, location, category or "기타", tags)
                 for f in files or []:
-                    post["images"].append(core.save_image(f.name, f.getvalue(), post["id"]))
+                    name, data = upright_bytes(f)
+                    post["images"].append(core.save_image(name, data, post["id"]))
                 commit("기록했습니다.")
                 st.session_state.form_round += 1
                 go("DETAIL", post["id"])
@@ -938,7 +1006,7 @@ def page_guide():
     page_head("이용 가이드", "처음 왔다면 이것만 읽어 주세요.")
     left, right = st.columns([1, 1], gap="large")
     with left:
-        steps = [("1", "기록하기", "위쪽 메뉴의 ‘기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
+        steps = [("1", "기록하기", "왼쪽 위 ☰ MENU를 눌러 ‘기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
                  ("2", "시선 남기기", "다른 사람의 기록을 열고, 같은 건물이 나에게는 어떻게 보였는지 관점을 골라 남깁니다."),
                  ("3", "비교하기", "기록마다 시선 분포가 그려지고, ‘시선 분석’에서 전체 경향과 나의 시선을 볼 수 있어요.")]
         st.markdown("".join(f'<div class="step"><i>{n}</i><div><b>{t}</b><p>{d}</p></div></div>'
