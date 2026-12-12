@@ -81,8 +81,6 @@ PATTERNS = [
 PIN_SVG = ('<svg viewBox="0 0 22 30"><path d="M11 29s9-9.6 9-17A9 9 0 0 0 2 12c0 7.4 9 17 9 17z" fill="#111"/>'
            '<circle cx="11" cy="11.5" r="3.6" fill="#fff"/></svg>')
 
-# 지도 위 핀 위치 (가로 %, 세로 %) — 가운데 카드를 피해서 배치
-PIN_SPOTS = [(9, 32), (84, 58), (28, 20), (71, 26), (19, 66), (92, 22), (34, 86), (66, 86), (10, 88), (90, 86)]
 
 LIGHT_VIEWS = ("빛", "감정")
 
@@ -163,8 +161,8 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .st-key-searchgo .stButton button [data-testid="stIconMaterial"] { color:#fff !important; font-size:22px !important; margin:0 !important; }
 
 /* ===== 지도 영역 ===== */
-.mapzone { position:relative; height:520px; margin-top:26px; }
-.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat;
+.mapzone { position:relative; width:100%; aspect-ratio:1800 / 840; margin-top:26px; }   /* 이미지와 같은 비율 → 핀이 옥상에 정확히 */
+.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / 100% 100% no-repeat;
   -webkit-mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%);
           mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%); }
 /* 위치 핀 (누르면 그 기록으로) — 핀 끝이 좌표에 꽂히도록 */
@@ -191,13 +189,13 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .feature .price em { font-style:normal; font-size:12px; font-weight:600; color:#1F8460; margin-left:2px; }
 .feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; }
 /* 카드 아래 위치 핀 (카드가 이 지점에서 튀어나온 말풍선처럼) */
-.cluster { position:absolute; left:50%; top:calc(47% + 160px); transform:translateX(-50%); width:22px; height:30px; z-index:2;
+.cluster { position:absolute; width:22px; height:30px; margin:-30px 0 0 -11px; z-index:2;
   filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
 .cluster svg { width:22px; height:30px; display:block; }   /* 가운데 카드용 핀은 조금 더 크게 */
 .cluster::after { content:""; position:absolute; left:50%; bottom:-4px; width:14px; height:5px; margin-left:-7px; border-radius:50%;
   background:rgba(0,0,0,.18); filter:blur(1.5px); }
 @media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
-@media (max-width: 700px) { .mapzone { height:460px; } }
+@media (max-width: 700px) { .mapzone { aspect-ratio:auto; height:460px; } .mapzone::before { background-size:cover; } }
 
 /* ===== 숫자 줄 ===== */
 .stats-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px 24px;
@@ -439,7 +437,8 @@ def map_data_uri(width=1800, height=840, seed=11):
     - 판상·타워(셋백)·ㄷ자·중정형 건물, 층마다 창문 격자, 옥상 테두리
     - 길가의 흰 가로수, 곡선 산책로가 있는 광장
     - 건물과 나무가 바닥에 드리우는 부드러운 그림자
-    - 두 배 크기로 그린 뒤 줄여서 선을 부드럽게"""
+    - 두 배 크기로 그린 뒤 줄여서 선을 부드럽게
+    돌려주는 값: (이미지 문자열, 핀을 꽂을 수 있는 옥상 위치 목록)"""
     import math
     import random
     from PIL import ImageDraw, ImageFilter
@@ -467,27 +466,60 @@ def map_data_uri(width=1800, height=840, seed=11):
             for t in range(1, BLOCK, 3):
                 if rnd.random() < .7: items.append(("tree", x0 + t, y0 + BLOCK + 1.6, rnd.uniform(.75, 1.0)))
                 if rnd.random() < .7: items.append(("tree", x0 + BLOCK + 1.6, y0 + t, rnd.uniform(.75, 1.0)))
-            if rnd.random() < .1:                     # 광장
+            if False:                                 # (광장 없음 — 모든 블록을 건물로 채움)
                 plazas.append((x0, y0))
                 for _ in range(5):
                     items.append(("tree", x0 + rnd.uniform(1.5, BLOCK - 1.5), y0 + rnd.uniform(1.5, BLOCK - 1.5), rnd.uniform(.8, 1.15)))
                 continue
-            if rnd.random() < .5:                     # ㄷ자 / 중정형
-                h = rnd.choice([3, 4, 5])
+            if rnd.random() < .18:                    # 가끔 ㄷ자 / 중정형
+                h = rnd.choice([2.5, 3, 4, 5])
                 items.append(("box", x0, y0, BLOCK, 3.6, 0, h))
-                items.append(("box", x0, y0 + 3.6, 3.6, BLOCK - 3.6, 0, h))
+                items.append(("box", x0, y0 + 3.6, 3.6, BLOCK - 3.6, 0, h + rnd.choice([0, 1, 2])))
                 items.append(("box", x0 + 3.6, y0 + BLOCK - 3.6, BLOCK - 3.6, 3.6, 0, h + rnd.choice([0, 1])))
-                if rnd.random() < .5:
-                    items.append(("box", x0 + BLOCK - 3.6, y0 + 3.6, 3.6, BLOCK - 7.2, 0, h))
-            else:                                     # 판상 + 타워
-                cut = rnd.randint(5, 8)
-                h1 = rnd.choice([3, 4, 5, 6])
-                items.append(("box", x0, y0, cut, BLOCK, 0, h1))
-                w2 = BLOCK - cut - .8
-                h2 = rnd.choice([5, 7, 9, 12, 16]) if rnd.random() < .6 else rnd.choice([3, 4])
-                items.append(("box", x0 + cut + .8, y0 + 1, w2, BLOCK - 2, 0, h2))
-                if h2 > 8:                            # 타워 위 셋백
-                    items.append(("box", x0 + cut + 1.8, y0 + 2.2, w2 - 2, BLOCK - 4.4, h2, h2 + 1.2))
+                continue
+
+            # 블록을 크기가 제각각인 필지로 나누기 (길게 자르기를 몇 번 반복)
+            lots = [(x0, y0, BLOCK, BLOCK)]
+            for _ in range(rnd.randint(1, 4)):
+                lots.sort(key=lambda r: r[2] * r[3], reverse=True)
+                lx, ly, lw, ld = lots.pop(0)          # 가장 큰 필지를 둘로
+                if max(lw, ld) < 5:
+                    lots.append((lx, ly, lw, ld))
+                    break
+                if lw >= ld:
+                    c = rnd.uniform(.3, .7) * lw
+                    lots += [(lx, ly, c, ld), (lx + c, ly, lw - c, ld)]
+                else:
+                    c = rnd.uniform(.3, .7) * ld
+                    lots += [(lx, ly, lw, c), (lx, ly + c, lw, ld - c)]
+
+            for (lx, ly, lw, ld) in lots:
+                g = .45                                # 건물 사이 틈
+                bx, by, bw, bd = lx + g, ly + g, lw - 2 * g, ld - 2 * g
+                if bw < 1.5 or bd < 1.5:
+                    continue
+                roll = rnd.random()                    # 높이 단계: 저층 / 중층 / 고층 / 타워
+                if roll < .35:
+                    h = rnd.uniform(1.2, 3.0)
+                elif roll < .72:
+                    h = rnd.uniform(3.5, 7.0)
+                elif roll < .92:
+                    h = rnd.uniform(8.0, 13.0)
+                else:
+                    h = rnd.uniform(15.0, 22.0)
+                if h > 9 and bw > 3.5 and bd > 3.5 and rnd.random() < .6:
+                    podium = rnd.uniform(1.5, 3.0)     # 저층부(포디움) 위에 타워
+                    items.append(("box", bx, by, bw, bd, 0, podium))
+                    tw, td = bw * rnd.uniform(.45, .7), bd * rnd.uniform(.45, .7)
+                    tx, ty = bx + rnd.uniform(0, bw - tw), by + rnd.uniform(0, bd - td)
+                    items.append(("box", tx, ty, tw, td, podium, h))
+                    if rnd.random() < .5:              # 꼭대기 셋백
+                        items.append(("box", tx + .5, ty + .5, tw - 1, td - 1, h, h + rnd.uniform(.8, 1.6)))
+                else:
+                    items.append(("box", bx, by, bw, bd, 0, h))
+                    if h > 4 and bw > 2.6 and bd > 2.6 and rnd.random() < .45:   # 계단식 셋백
+                        sw, sd = bw * rnd.uniform(.5, .8), bd * rnd.uniform(.5, .8)
+                        items.append(("box", bx + (bw - sw) / 2, by + (bd - sd) / 2, sw, sd, h, h + rnd.uniform(1, 2.5)))
 
     # 광장 곡선 산책로
     for (x0, y0) in plazas:
@@ -550,6 +582,9 @@ def map_data_uri(width=1800, height=840, seed=11):
             _, x, y, w, dp, z0, z1 = it
             return (x + w / 2 + y + dp / 2, z0)
         return (it[1] + it[2] + .5, 0)
+    id_map = Image.new("I", (W, H), 0)            # 화면의 각 점에 '맨 앞에 보이는 건물 번호'를 기록
+    idd = ImageDraw.Draw(id_map)
+    roofs = []                                    # (번호, 옥상 중심 x, y, 높이)
     for it in sorted(items, key=key):
         if it[0] == "tree":
             _, x, y, r = it
@@ -559,8 +594,16 @@ def map_data_uri(width=1800, height=840, seed=11):
             d.ellipse([cx - r * u, top - r * u * .9, cx + r * u, top + r * u * .9], fill="#C8C9CD")          # 나무 그늘 쪽
             d.ellipse([cx - r * u * .95, top - r * u * .88, cx + r * u * .45, top + r * u * .45], fill="#F1EEEA")  # 빛 받는 쪽
             d.ellipse([cx - r * u * .55, top - r * u * .3, cx + r * u * .2, top + r * u * .55], fill="#E2DFDA")   # 부드러운 중간톤
+            idd.ellipse([cx - r * u, top - r * u * .9, cx + r * u, top + r * u * .9], fill=0)
             continue
         _, x, y, w, dp, z0, z1 = it
+        n = len(roofs) + 1
+        for poly in ([P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1)],
+                     [P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1)],
+                     [P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1)]):
+            idd.polygon(poly, fill=n)
+        rx, ry = P(x + w / 2, y + dp / 2, z1)
+        roofs.append((n, rx, ry, z1, min(w, dp)))
         quad(P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1), "#B4B6BC")   # 오른쪽 면 (그늘, 푸른 회색)
         windows(x, y, w, dp, z0, z1, "R")
         quad(P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1), "#E6E2DD")  # 왼쪽 면 (햇빛)
@@ -570,10 +613,17 @@ def map_data_uri(width=1800, height=840, seed=11):
             i = .35
             d.polygon([P(x + i, y + i, z1), P(x + w - i, y + i, z1), P(x + w - i, y + dp - i, z1), P(x + i, y + dp - i, z1)],
                       outline="#E3DFD9", width=S)
+    # 다른 건물에 가려지지 않고 옥상 중심이 실제로 보이는 건물만 → 핀 자리 후보 (가로 %, 세로 %, 높이)
+    spots = []
+    for (n, rx, ry, z1, side) in roofs:
+        if side < 2.5 or not (0 <= rx < W and 0 <= ry < H):
+            continue
+        if id_map.getpixel((int(rx), int(ry))) == n:
+            spots.append((round(rx / W * 100, 2), round(ry / H * 100, 2), z1))
     img = img.resize((width, height), Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(), spots
 
 
 def view_badge(view):
@@ -763,8 +813,26 @@ def page_feed():
 
     # --- 지도처럼 보이는 영역: 사진 핀 + 가운데 최신 기록 카드 ---
     if latest:
+        map_uri, roof_spots = map_data_uri()
+        # 가운데 카드 아래 핀: 카드 바로 아래쪽 건물 옥상
+        under = [r for r in roof_spots if 44 <= r[0] <= 56 and 78 <= r[1] <= 92]
+        anchor = min(under, key=lambda r: abs(r[0] - 50) + abs(r[1] - 84)) if under else (50, 84, 0)
+        # 나머지 핀: 카드에 가리지 않는 옥상 중에서, 서로 멀리 떨어진 곳을 고름 (높은 건물 우선)
+        free = [r for r in roof_spots if (r[0] < 33 or r[0] > 67) and 10 <= r[1] <= 90 and 5 <= r[0] <= 95]
+        free.sort(key=lambda r: -r[2])                         # 높은 건물 우선
+        pools = [[r for r in free if r[0] < 50], [r for r in free if r[0] >= 50]]
+        ordered, side = [], 0
+        while len(ordered) < len(posts) - 1 and (pools[0] or pools[1]):
+            pool = pools[side] or pools[1 - side]               # 왼쪽 · 오른쪽 번갈아
+            pick = next((r for r in pool if all(abs(r[0] - c[0]) * 2.1 + abs(r[1] - c[1]) > 26 for c in ordered)), None)
+            if pick is None:
+                pools[side if pools[side] else 1 - side] = []
+            else:
+                ordered.append(pick)
+                pool.remove(pick)
+            side = 1 - side
         pins = ""
-        for (x, y), p in zip(PIN_SPOTS, posts[1:]):
+        for (x, y, _), p in zip(ordered, posts[1:]):
             pins += (f'<a class="pin" href="?post={p["id"]}" target="_self" title="{esc(p["title"])}" '
                      f'style="left:{x}%;top:{y}%">{PIN_SVG}</a>')
         div_score = core.diversity_score(core.post_view_distribution(latest))
@@ -782,8 +850,8 @@ def page_feed():
                    f'<div class="sep"></div>'
                    f'<div class="row"><span class="price">{div_score}<em>/100 다양성</em></span>'
                    f'<span class="go">열어보기</span></div></a>'
-                   f'<div class="cluster" title="최신 기록 위치">{PIN_SVG}</div>')
-        st.markdown(f'<div class="mapzone" style="--map:url(\'{map_data_uri()}\')">{pins}{feature}</div>',
+                   f'<div class="cluster" title="최신 기록 위치" style="left:{anchor[0]}%;top:{anchor[1]}%">{PIN_SVG}</div>')
+        st.markdown(f'<div class="mapzone" style="--map:url(\'{map_uri}\')">{pins}{feature}</div>',
                     unsafe_allow_html=True)
 
     # --- 숫자 줄 ---
