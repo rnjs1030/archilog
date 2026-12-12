@@ -1035,7 +1035,11 @@ def page_insight():
                 st.markdown(f'<p style="font-size:16.5px"><b>{esc(name)}</b> 님은 건축을 주로 {view_badge(profile["top"])} '
                             f' 관점으로 봅니다.</p><p class="meta">기록·시선 {profile["total"]}개 기준</p>',
                             unsafe_allow_html=True)
-                show_fig(charts.view_bars(profile["counts"], highlight=profile["top"], size=(7, 4.1)))
+                try:                                   # 그래프를 조금 크게 (예전 archilog_charts.py 면 기본 크기로)
+                    fig = charts.view_bars(profile["counts"], highlight=profile["top"], size=(7, 4.1))
+                except TypeError:
+                    fig = charts.view_bars(profile["counts"], highlight=profile["top"])
+                show_fig(fig)
     with right:
         with st.container(key="card_words"):
             st.markdown('<div class="card-title">한 단어로 본 건축</div>'
