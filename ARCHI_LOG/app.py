@@ -118,12 +118,15 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .gap { height:18px; } .gap-m { height:44px; } .gap-l { height:90px; }
 
 /* ===== 위쪽 가로 메뉴 ===== */
-.st-key-topnav { padding-left:max(0px, calc(170px - (100vw - 1200px) / 2)); padding-bottom:10px; border-bottom:1px solid @LINE@; }
+.st-key-topnav { padding:6px 0 14px max(0px, calc(170px - (100vw - 1200px) / 2)); border-bottom:1px solid @LINE@; }
+.st-key-topnav [data-testid="stMarkdownContainer"], .st-key-topnav [data-testid="stMarkdownContainer"] > div { margin:0 !important; }
+.st-key-topnav .stButton { margin:0; }
+.st-key-top_cta button { min-height:44px; padding:0 22px !important; }
 .logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; letter-spacing:-0.01em; color:@INK@; }
 .logo i { font-style:normal; width:30px; height:30px; border-radius:9px; background:@INK@; color:#fff; display:flex;
   align-items:center; justify-content:center; font-size:13px; font-weight:800; }
-.st-key-navlinks [data-testid="stHorizontalBlock"] { justify-content:center; }
-.st-key-navlinks .stButton>button { background:transparent !important; border:none !important; min-height:36px; padding:0 4px;
+.st-key-navlinks { gap:30px !important; }
+.st-key-navlinks .stButton>button { background:transparent !important; border:none !important; min-height:40px; padding:0 2px;
   color:@SUB@; font-weight:500; border-radius:0; }
 .st-key-navlinks .stButton>button:hover, .st-key-navlinks .stButton>button[kind^="primary"]:hover { color:@INK@ !important; background:transparent !important; }
 .st-key-navlinks .stButton>button[kind^="primary"] { color:@INK@ !important; font-weight:700; box-shadow:inset 0 -2px 0 @INK@; }
@@ -135,7 +138,9 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
   padding:14px 16px 14px 22px !important; box-shadow:0 14px 40px rgba(0,0,0,.08); }
 .st-key-searchbar label p { font-size:12.5px !important; color:@SUB@ !important; }
 .st-key-searchbar .stTextInput input, .st-key-searchbar [data-baseweb="select"] > div { background:@SOFT@ !important; border:none !important; }
-.st-key-searchgo .stButton button { width:50px !important; height:50px; min-height:50px; padding:0 !important; border-radius:50% !important;
+.st-key-searchbar .stTextInput > div > div, .st-key-searchbar [data-baseweb="select"] > div { min-height:42px; border-radius:12px !important; }
+.st-key-searchgo { align-items:center; }
+.st-key-searchgo .stButton button { width:42px !important; height:42px; min-height:42px; padding:0 !important; border-radius:50% !important;
   background:@INK@ !important; color:#fff !important; border:none !important; }
 .st-key-searchgo .stButton button:hover { background:#333 !important; }
 .st-key-searchgo .stButton button p { display:none; }
@@ -143,18 +148,13 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 
 /* ===== 지도 영역 ===== */
 .mapzone { position:relative; height:560px; margin-top:26px; }
-.mapzone::before { content:""; position:absolute; inset:0;
-  background:
-    linear-gradient(115deg, transparent 49.6%, #E2E2E2 49.6%, #E2E2E2 50.4%, transparent 50.4%) 0 0 / 460px 320px,
-    linear-gradient(28deg, transparent 49.7%, #E8E8E8 49.7%, #E8E8E8 50.3%, transparent 50.3%) 0 0 / 280px 400px,
-    linear-gradient(170deg, transparent 49.8%, #EDEDED 49.8%, #EDEDED 50.2%, transparent 50.2%) 0 0 / 200px 240px,
-    repeating-linear-gradient(0deg, #F1F1F1 0 1px, transparent 1px 44px),
-    repeating-linear-gradient(90deg, #F1F1F1 0 1px, transparent 1px 44px), #FAFAFA;
-  -webkit-mask-image:radial-gradient(ellipse at center, #000 45%, transparent 78%);
-          mask-image:radial-gradient(ellipse at center, #000 45%, transparent 78%); }
-.pin { position:absolute; width:58px; height:58px; border-radius:50%; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.22);
-  background-size:cover !important; background-position:center !important; transform:translate(-50%,-50%); transition:transform .2s; }
-.pin:hover { transform:translate(-50%,-50%) scale(1.12); }
+.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%);
+          mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%); }
+.pin { position:absolute; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; border:3px solid #fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.22); background-size:cover !important; background-position:center !important;
+  transition:box-shadow .2s, border-color .2s; }
+.pin:hover { box-shadow:0 0 0 4px rgba(17,17,17,.85), 0 8px 22px rgba(0,0,0,.25); }
 .feature { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:300px; background:#fff; border-radius:20px;
   padding:12px; box-shadow:0 20px 50px rgba(0,0,0,.18); text-decoration:none !important; color:@INK@ !important; }
 .feature .img { height:170px; border-radius:14px; background-size:cover !important; background-position:center !important; position:relative; }
@@ -164,28 +164,50 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .feature .row { display:flex; justify-content:space-between; align-items:center; margin:10px 4px 2px 4px; font-size:13px; color:@SUB@; }
 .feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600; }
 @media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
-@media (max-width: 700px) { .mapzone { height:440px; } .pin { width:44px; height:44px; } }
+@media (max-width: 700px) { .mapzone { height:440px; } .pin { width:44px; height:44px; margin:-22px 0 0 -22px; } }
 
 /* ===== 숫자 줄 ===== */
-.stats-row { display:grid; grid-template-columns:repeat(4, 1fr); border-top:1px solid @LINE@; border-bottom:1px solid @LINE@; }
-.stats-row div { padding:28px 8px; display:flex; align-items:baseline; gap:12px; }
+.stats-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px 24px;
+  padding:30px 4px; border-top:1px solid @LINE@; border-bottom:1px solid @LINE@; }
+.stats-row div { display:flex; align-items:center; gap:12px; }
 .stats-row b { font-size:clamp(30px, 3.4vw, 42px); font-weight:600; letter-spacing:-0.03em; color:@INK@; }
 .stats-row span { font-size:12px; color:@SUB@; line-height:1.35; text-transform:uppercase; letter-spacing:.03em; }
-@media (max-width: 700px) { .stats-row { grid-template-columns:repeat(2, 1fr); } }
+@media (max-width: 700px) { .stats-row { display:grid; grid-template-columns:repeat(2, 1fr); } }
 
 /* ===== 카드 ===== */
 div[class*="st-key-card"] { background:#fff; border:1px solid @LINE@; border-radius:22px; padding:22px 24px !important; }
 div[class*="st-key-soft"] { background:@SOFT@; border-radius:22px; padding:22px 24px !important; }
+/* 카드는 그림자만 바뀐다 (움직이면 사진 확대 창이 카드 안에 갇혀 깜빡이므로 transform 은 쓰지 않음) */
 div[class*="st-key-tile"] { background:#fff; border:1px solid @LINE@; border-radius:22px; padding:14px 14px 18px 14px !important;
-  transition:transform .2s ease, box-shadow .2s ease; }
-div[class*="st-key-tile"]:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(0,0,0,.09); }
-@media (prefers-reduced-motion: reduce) { div[class*="st-key-tile"] { transition:none; } div[class*="st-key-tile"]:hover { transform:none; } }
+  transition:box-shadow .2s ease, border-color .2s ease; }
+div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border-color:#D8D8D5; }
 .stImage img { border-radius:16px; }
 .ph { width:100%; border-radius:16px; display:flex; align-items:flex-end; padding:16px; color:#fff; font-size:16px; font-weight:600; }
 .big { font-size:46px; font-weight:600; letter-spacing:-0.03em; line-height:1; color:@INK@; }
-.stack { position:relative; height:150px; }
+.st-key-soft_views, .st-key-soft_score { min-height:212px; gap:22px !important; }
+.chipgrid { display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:8px 8px; }
+.stack { position:relative; height:132px; width:226px; margin-left:auto; }
 .stack div { position:absolute; width:150px; height:105px; border-radius:14px; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.18);
   background-size:cover !important; background-position:center !important; }
+
+/* 시선이 가장 갈린 건물 — 순위 목록 (줄 전체를 누르면 그 기록으로) */
+.rank { display:block; padding:16px 14px; margin:0 -14px; border-radius:16px; text-decoration:none !important; color:@INK@ !important;
+  transition:background .15s; }
+.rank + .rank { border-top:1px solid @LINE@; }
+.rank:hover { background:@SOFT@; }
+.rk-top { display:flex; align-items:center; gap:12px; }
+.rk { flex:0 0 26px; height:26px; border-radius:8px; background:@INK@; color:#fff; font-size:13px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; }
+.th { flex:0 0 46px; height:46px; border-radius:12px; background-size:cover !important; background-position:center !important; }
+.tt { flex:1; min-width:0; display:flex; flex-direction:column; }
+.tt b { font-size:15.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tt small, .sc small { font-size:12.5px; color:@SUB@; }
+.sc { display:flex; flex-direction:column; align-items:flex-end; }
+.sc b { font-size:26px; font-weight:600; letter-spacing:-0.02em; line-height:1; }
+.seg { display:flex; gap:3px; height:8px; margin:14px 0 8px 0; }
+.seg div { border-radius:999px; }
+.leg { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; color:@SUB@; }
+.leg i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px; }
 
 /* 관점 블록 · 배지 · 태그 · 정보 줄 */
 .vtiles { display:flex; gap:6px; height:120px; }
@@ -339,6 +361,62 @@ def show_fig(fig):
     plt.close(fig)
 
 
+@st.cache_data(show_spinner=False)
+def map_data_uri(width=1800, height=840, seed=7):
+    """[PIL] 흰 매스 모형으로 된 도시를 비스듬히(아이소메트릭) 내려다본 지도 이미지를 직접 그린다.
+    - 블록을 나눠 높이가 다른 상자(건물)를 놓고, 일부는 위에 작은 상자를 얹어 계단식으로
+    - 지붕은 흰색, 옆면은 옅은 회색 두 단계, 가는 회색 외곽선 → '살짝' 보이게
+    - 두 배 크기로 그린 뒤 줄여서 선을 부드럽게"""
+    import math
+    import random
+    from PIL import ImageDraw
+    rnd = random.Random(seed)
+    S = 2
+    W, H = width * S, height * S
+    img = Image.new("RGB", (W, H), "#F6F6F4")
+    d = ImageDraw.Draw(img)
+    u = 11 * S                                       # 1칸 = u 픽셀
+    c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+    ox, oy = W / 2, -H * 0.55
+
+    def P(x, y, z=0):                                # 3D 좌표 → 화면 좌표 (아이소메트릭)
+        return ((x - y) * c30 * u + ox, (x + y) * s30 * u - z * u + oy)
+
+    BLOCK, STREET = 12, 3
+    boxes = []
+    for bi in range(-2, 12):
+        for bj in range(-2, 12):
+            x0, y0 = bi * (BLOCK + STREET), bj * (BLOCK + STREET)
+            d.polygon([P(x0, y0), P(x0 + BLOCK, y0), P(x0 + BLOCK, y0 + BLOCK), P(x0, y0 + BLOCK)], fill="#EFEFEC")
+            if rnd.random() < 0.08:                  # 가끔 빈 광장
+                continue
+            cuts = sorted(rnd.sample(range(3, BLOCK - 2), rnd.choice([1, 2])))
+            xs = [0] + cuts + [BLOCK]
+            for k in range(len(xs) - 1):
+                a, b = xs[k], xs[k + 1]
+                parts = [(0, BLOCK)] if rnd.random() < 0.5 else [(0, 6), (6, BLOCK)]
+                for (c, e) in parts:
+                    bx, by = x0 + a + 0.5, y0 + c + 0.5
+                    bw, bd = (b - a) - 1, (e - c) - 1
+                    h = rnd.choice([2, 2.5, 3, 3.5, 4, 5, 6]) if rnd.random() > 0.1 else rnd.choice([9, 11, 14])
+                    boxes.append((bx, by, bw, bd, 0, h))
+                    if rnd.random() < 0.35 and bw > 3 and bd > 3:
+                        boxes.append((bx + 0.8, by + 0.8, bw * 0.55, bd * 0.6, h, h + rnd.choice([1.5, 2, 3])))
+    boxes.sort(key=lambda bx: (bx[0] + bx[2] / 2 + bx[1] + bx[3] / 2, bx[4]))   # 먼 것부터 그리기
+    line = "#CBCBC7"
+    for (x, y, w, dp, z0, z1) in boxes:
+        d.polygon([P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1)],
+                  fill="#E3E3E0", outline=line, width=S)                        # 오른쪽 면
+        d.polygon([P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1)],
+                  fill="#EEEEEC", outline=line, width=S)                        # 왼쪽 면
+        d.polygon([P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1)],
+                  fill="#FFFFFF", outline=line, width=S)                        # 지붕
+    img = img.resize((width, height), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def view_badge(view):
     return (f'<span class="view"><i style="background:{charts.VIEW_COLORS[view]}"></i>'
             f'{esc(view)}</span>')
@@ -431,21 +509,18 @@ with st.sidebar:
     st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>ARCHI.LOG · 같은 건물, 다른 시선</small></div>',
                 unsafe_allow_html=True)
 
-with st.container(key="topnav"):
-    a, b, c = st.columns([1.3, 3.4, 1.3], vertical_alignment="center")
-    a.markdown('<div class="logo"><i>A</i>ARCHI.LOG</div>', unsafe_allow_html=True)
-    with b:
-        with st.container(key="navlinks"):
-            cols = st.columns(len(MENU), gap="small")
-            for col, (page, label) in zip(cols, MENU):
-                if col.button(label, key=f"top_{page}", width="stretch",
-                              type="primary" if page == current else "secondary"):
-                    go(page)
-                    st.rerun()
-    with c:
-        if st.button("＋ 기록하기", key="top_cta", type="primary", width="stretch"):
-            go("WRITE")
-            st.rerun()
+with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="large"):
+    st.markdown('<div class="logo"><i>A</i>ARCHI.LOG</div>', unsafe_allow_html=True, width="content")
+    with st.container(key="navlinks", horizontal=True, horizontal_alignment="center",
+                      vertical_alignment="center", gap="medium", width="stretch"):
+        for page, label in MENU:
+            if st.button(label, key=f"top_{page}", width="content",
+                         type="primary" if page == current else "secondary"):
+                go(page)
+                st.rerun()
+    if st.button("＋ 기록하기", key="top_cta", type="primary", width="content"):
+        go("WRITE")
+        st.rerun()
 
 if "flash" in st.session_state:
     st.toast(st.session_state.pop("flash"))
@@ -524,7 +599,8 @@ def page_feed():
                    f'<div class="meta" style="margin:0 4px">{esc(" · ".join(x for x in [latest["building"], latest["location"]] if x) or latest["category"])}</div>'
                    f'<div class="row"><span>{view_badge(latest["my_view"])} &nbsp;시선 {len(latest["comments"])} · 다양성 {div_score}</span>'
                    f'<span class="go">열어보기</span></div></a>')
-        st.markdown(f'<div class="mapzone">{pins}{feature}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="mapzone" style="--map:url(\'{map_data_uri()}\')">{pins}{feature}</div>',
+                    unsafe_allow_html=True)
 
     # --- 숫자 줄 ---
     debated = core.most_debated(posts, 1)
@@ -552,19 +628,20 @@ def page_feed():
         a, b = st.columns(2, gap="small")
         with a:
             with st.container(key="soft_views"):
-                chips = " ".join(view_badge(v) for v in core.VIEW_NAMES)
-                st.markdown(f'<div style="line-height:2.1">{chips}</div><div class="gap"></div>'
-                            '<div class="card-title">6가지 관점</div>'
+                chips = "".join(view_badge(v) for v in core.VIEW_NAMES)
+                st.markdown(f'<div class="chipgrid">{chips}</div>', unsafe_allow_html=True)
+                st.markdown('<div class="card-title">6가지 관점</div>'
                             '<p class="desc" style="font-size:14px;margin:4px 0 0 0">건축 비평에서 쓰는 기준으로 '
                             '내가 무엇을 먼저 봤는지 고릅니다.</p>', unsafe_allow_html=True)
         with b:
             with st.container(key="soft_score"):
                 top = debated[0] if debated else None
-                st.markdown(f'<div class="feat-row"><i>◎</i></div><div class="gap"></div>'
-                            f'<div class="big">{top[0] if top else 0}</div>'
-                            '<div class="card-title" style="margin-top:8px">시선 다양성</div>'
+                st.markdown(f'<div class="feat-row"><i>◎</i><div class="big" style="margin-left:auto">'
+                            f'{top[0] if top else 0}<span style="font-size:16px;color:{SUB};font-weight:500"> / 100</span></div></div>',
+                            unsafe_allow_html=True)
+                st.markdown('<div class="card-title">시선 다양성</div>'
                             f'<p class="desc" style="font-size:14px;margin:4px 0 0 0">'
-                            f'{"가장 시선이 갈린 건물: " + esc(top[1]["title"]) if top else "시선이 쌓이면 계산됩니다."}</p>',
+                            f'{"가장 시선이 갈린 건물 · " + esc(top[1]["title"]) if top else "시선이 쌓이면 계산됩니다."}</p>',
                             unsafe_allow_html=True)
         with st.container(key="soft_recent"):
             recent = []
@@ -572,7 +649,7 @@ def page_feed():
                 for c in p["comments"]:
                     recent.append((c["created_at"], c, p))
             recent.sort(key=lambda x: x[0], reverse=True)
-            x, y = st.columns([1.1, 1], vertical_alignment="center")
+            x, y = st.columns([1.15, 1], vertical_alignment="center", gap="medium")
             if recent:
                 _, c, p = recent[0]
                 word = c["word"] or c["view"]
@@ -817,15 +894,20 @@ def page_insight():
             debated = core.most_debated(posts)
             if not debated:
                 st.markdown('<div class="empty">시선이 2개 이상인 기록이 생기면 보여 줍니다</div>', unsafe_allow_html=True)
+            rows = ""
             for rank, (score, post) in enumerate(debated, start=1):
-                a, b = st.columns([4, 1], vertical_alignment="center")
-                a.markdown(f'<b>{rank}. {esc(post["title"])}</b><br><span class="meta">다양성 {score} · 시선 {len(post["comments"])}</span>',
-                           unsafe_allow_html=True)
-                if b.button("보기", key=f"deb_{post['id']}", type="tertiary"):
-                    go("DETAIL", post["id"])
-                    st.rerun()
-                st.markdown(view_tiles(core.post_view_distribution(post), small=True) + '<div class="gap"></div>',
-                            unsafe_allow_html=True)
+                percents = core.to_percent(core.post_view_distribution(post))
+                seg = "".join(f'<div style="flex:{percents[v]} 1 0;background:{charts.VIEW_COLORS[v]}"></div>'
+                              for v in core.VIEW_NAMES if percents[v] > 0)
+                leg = "".join(f'<span><i style="background:{charts.VIEW_COLORS[v]}"></i>{v} {percents[v]:.0f}%</span>'
+                              for v in core.VIEW_NAMES if percents[v] > 0)
+                rows += (f'<a class="rank" href="?post={post["id"]}" target="_self">'
+                         f'<div class="rk-top"><span class="rk">{rank}</span>'
+                         f'<span class="th" style="background:{background_of(post, 1, 120)}"></span>'
+                         f'<span class="tt"><b>{esc(post["title"])}</b><small>시선 {len(post["comments"])}개 · {esc(post["building"] or post["category"])}</small></span>'
+                         f'<span class="sc"><b>{score}</b><small>다양성</small></span></div>'
+                         f'<div class="seg">{seg}</div><div class="leg">{leg}</div></a>')
+            st.markdown(f'<div class="ranklist">{rows}</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
     left, right = st.columns([1, 1.5], gap="medium")
