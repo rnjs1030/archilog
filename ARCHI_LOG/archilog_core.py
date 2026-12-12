@@ -285,14 +285,14 @@ def compare_with_author(post):
     same = counts[post["my_view"]]
     percent = same / total * 100
     if len(top_views) > 1:
-        return (f"시선이 {', '.join(top_views)}(으)로 똑같이 나뉘었습니다 "
+        return (f"시선이 {', '.join(top_views)} 관점으로 똑같이 나뉘었습니다 "
                 f"(각 {best}명). 같은 건물, 다른 시선!")
     top_view = top_views[0]
     if top_view == post["my_view"]:
-        return (f"작성자처럼 '{post['my_view']}'(으)로 본 사람이 가장 많습니다 "
+        return (f"작성자처럼 '{post['my_view']}' 관점으로 본 사람이 가장 많습니다 "
                 f"({same}/{total}명, {percent:.0f}%).")
     return (f"작성자는 '{post['my_view']}'에 주목했지만, 다른 사람들은 "
-            f"'{top_view}'(으)로 가장 많이 봤습니다 ({counts[top_view]}/{total}명). "
+            f"'{top_view}' 관점으로 가장 많이 봤습니다 ({counts[top_view]}/{total}명). "
             f"같은 건물, 다른 시선!")
 
 

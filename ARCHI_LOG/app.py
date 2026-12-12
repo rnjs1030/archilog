@@ -5,11 +5,12 @@ ARCHI.LOG — 같은 건물, 다른 시선
 이 파일은 '화면'만 담당한다 (Streamlit).
 저장·검색·분석 같은 핵심 로직은 모두 archilog_core.py 의 함수를 불러서 사용한다.
 
-디자인 콘셉트: 모던 모노크롬 건축 매거진
-- 흰 바탕, 검정 글자, 흑백 건축 사진, 크게 둥근 모서리
-- 첫 화면: 큰 사진 위 흰 제목(히어로) → 소개와 숫자 → 6가지 관점 띠 → 아카이브 카드 → 이용 방법
-- 왼쪽: 번호가 붙은 휴대폰형 메뉴
-- 사진은 평소 흑백, 마우스를 올리면 원래 색으로
+디자인 콘셉트: 깔끔한 흰색 랜딩 페이지
+- 위: 가로 메뉴 + 검은 알약 버튼
+- 가운데 큰 제목(사진 알약을 문장 안에) + 검색 카드
+- 지도처럼 보이는 영역 위에 기록한 건물 사진이 동그란 핀으로 (누르면 그 기록으로 이동)
+- 숫자 줄 → 소개 + 카드 묶음 → 아카이브
+- 한국어 문장은 단어 단위로 줄바꿈 (word-break: keep-all)
 """
 
 import base64
@@ -24,7 +25,7 @@ import archilog_core as core
 import archilog_charts as charts
 
 st.set_page_config(page_title="ARCHI.LOG", page_icon="▦", layout="wide",
-                   initial_sidebar_state="auto")   # 컴퓨터: 메뉴 펼침 / 휴대폰: 접힘
+                   initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------
 # ★ 메뉴 맨 아래에 표시할 내 정보 — 이 한 줄만 바꾸면 됩니다
@@ -34,24 +35,24 @@ STUDENT_LABEL = "20221733  김대권"
 # ------------------------------------------------------------------
 # 디자인 토큰
 # ------------------------------------------------------------------
-BG = "#F4F4F2"      # 바깥 바탕
-WHITE = "#FFFFFF"   # 카드
-INK = "#111111"     # 본문 (흰 바탕 대비 18:1)
-SUB = "#5F5F5F"     # 보조 글자 (흰 바탕 대비 6.4:1)
-LINE = "#E4E4E1"    # 구분선
-SOFT = "#EDEDEA"    # 옅은 회색 면
+BG = "#FFFFFF"
+SOFT = "#F5F5F4"      # 옅은 회색 카드
+INK = "#111111"       # 본문 (흰 바탕 대비 18:1)
+SUB = "#666666"       # 보조 글자 (흰 바탕 대비 5.7:1)
+LINE = "#E8E8E6"
+ACCENT = "#E5484D"    # 작은 빨간 점 (소제목 앞)
 
-charts.IVORY = WHITE   # 그래프 바탕을 카드와 같게
+charts.IVORY = "#FFFFFF"
 charts.INK = INK
 charts.SUB = SUB
-charts.LINE = LINE
+charts.LINE = "#DADADA"
 
-# 사진이 없을 때 쓰는 흑백 건축 패턴 (입면 격자 · 수직 루버 · 수평 슬래브 · 사선 · 콘크리트)
+# 사진이 없을 때 쓰는 건축 패턴 (입면 격자 · 수직 루버 · 수평 슬래브 · 사선 · 콘크리트)
 PATTERNS = [
-    "repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 2px, transparent 2px 30px),"
-    "repeating-linear-gradient(0deg, rgba(255,255,255,.16) 0 2px, transparent 2px 36px),"
+    "repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 2px, transparent 2px 30px),"
+    "repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 2px, transparent 2px 36px),"
     "linear-gradient(160deg, #2E2E2E, #9C9C9C)",
-    "repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 7px, transparent 7px 24px),"
+    "repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 7px, transparent 7px 24px),"
     "linear-gradient(180deg, #C9C9C9, #575757)",
     "repeating-linear-gradient(0deg, rgba(255,255,255,.22) 0 4px, transparent 4px 30px),"
     "linear-gradient(120deg, #262626, #7E7E7E)",
@@ -61,7 +62,10 @@ PATTERNS = [
     "linear-gradient(180deg, #8C8C88, #3A3A38)",
 ]
 
-ICONS = {"형태": "◆", "빛": "☀", "재료": "▦", "동선": "➜", "맥락": "⌖", "감정": "♡"}
+# 지도 위 핀 위치 (가로 %, 세로 %) — 가운데 카드를 피해서 배치
+PIN_SPOTS = [(9, 30), (22, 62), (31, 18), (17, 84), (72, 22), (86, 48), (78, 78), (64, 88), (92, 14), (6, 58)]
+
+LIGHT_VIEWS = ("빛", "감정")
 
 
 def build_css():
@@ -71,182 +75,220 @@ def build_css():
         sel = f'[class*="st-key-viewpick"] [role="radiogroup"] > button:nth-of-type({i})'
         pill_rules.append(
             f'{sel}::before{{content:"";display:inline-block;width:9px;height:9px;'
-            f'border-radius:50%;background:{color};margin-right:7px;}}'
-            f'{sel}[aria-checked="true"]{{background:{INK};color:#fff;border-color:{INK};}}'
-            f'{sel}[aria-checked="true"] p{{color:#fff;}}')
+            f'border-radius:50%;background:{color};margin-right:7px;}}')
 
     css = """
 <style>
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&display=swap');
-:root { --sans:'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; --mono:'IBM Plex Mono', Consolas, monospace; }
+:root { --sans:'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
 
 .stApp { background:@BG@; color:@INK@; }
 html, body, .stMarkdown, p, label, input, textarea, button, h1, h2, h3, h4 { font-family:var(--sans) !important; }
-header[data-testid="stHeader"] { background:transparent; }
+header[data-testid="stHeader"] { background:transparent; pointer-events:none; }   /* 투명 막대가 위쪽 메뉴 클릭을 막지 않게 */
+header[data-testid="stHeader"] * { pointer-events:none !important; }
+header[data-testid="stHeader"] button, header[data-testid="stHeader"] a,
+header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 [data-testid="InputInstructions"] { display:none; }
-[data-testid="stMainBlockContainer"] { max-width:1200px; padding:84px 40px 80px 40px; }
-p, li { font-size:16px; }
+[data-testid="stMainBlockContainer"] { max-width:1200px; padding:18px 40px 90px 40px; }
+
+/* ===== 한국어 줄바꿈: 단어 중간에서 끊기지 않게 ===== */
+html, body, p, span, div, label, li, a { word-break:keep-all !important; overflow-wrap:break-word !important; }
+p, .lead, .desc { text-wrap:pretty; }
+h1, h2, h3, .hero-title, .sec-title, .page-title { text-wrap:balance; }
 
 /* ===== 글자 ===== */
-h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spacing:-0.02em; }
-.h-xl { font-size:clamp(40px, 5vw, 64px); font-weight:800; line-height:1.06; letter-spacing:-0.035em; color:#fff; margin:0; }
-.h-l { font-size:40px; font-weight:800; line-height:1.12; letter-spacing:-0.03em; color:@INK@; margin:0; }
-.h-m { font-size:22px; font-weight:700; letter-spacing:-0.02em; color:@INK@; margin:0; }
-.lead { font-size:16px; line-height:1.75; color:@SUB@; }
-.lead-w { font-size:17px; line-height:1.7; color:rgba(255,255,255,.86); max-width:560px; margin-top:14px; }
-.meta { font-size:14px; color:@SUB@; }
-.mono { font-family:var(--mono); font-size:12.5px; color:@SUB@; letter-spacing:.03em; }
-.body { font-size:17px; line-height:1.95; white-space:pre-wrap; color:@INK@; max-width:72ch; }
-.stat { font-size:44px; font-weight:800; letter-spacing:-0.03em; line-height:1; color:@INK@; }
-.stat small { font-size:26px; }
-.gap-s { height:20px; } .gap-m { height:44px; } .gap-l { height:80px; }
-.rule { border-top:1px solid @LINE@; margin:28px 0; }
+h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spacing:-0.025em; }
+.hero-title { font-size:clamp(36px, 5vw, 60px); font-weight:600; line-height:1.18; letter-spacing:-0.04em; text-align:center; margin:0; color:@INK@; }
+.hpill { display:inline-block; width:1.7em; height:0.92em; border-radius:999px; vertical-align:-0.06em; margin:0 0.12em;
+  background-size:cover !important; background-position:center !important; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+.lead { font-size:16.5px; line-height:1.7; color:@SUB@; text-align:center; max-width:560px; margin:18px auto 0 auto; }
+.badge-top { display:flex; justify-content:center; }
+.badge-top span { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:@SOFT@;
+  font-size:13px; font-weight:600; color:@INK@; }
+.badge-top span i { width:8px; height:8px; border-radius:50%; background:@ACCENT@; }
+.eyebrow { font-size:13px; font-weight:600; color:@ACCENT@; display:flex; align-items:center; gap:8px; }
+.eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:@ACCENT@; }
+.sec-title { font-size:clamp(28px, 3.2vw, 40px); font-weight:600; line-height:1.25; letter-spacing:-0.035em; color:@INK@; margin:10px 0 0 0; }
+.page-title { font-size:clamp(30px, 3.5vw, 44px); font-weight:600; line-height:1.2; letter-spacing:-0.035em; color:@INK@; margin:0; }
+.page-sub { font-size:16px; color:@SUB@; margin-top:10px; line-height:1.65; }
+.desc { font-size:15.5px; line-height:1.8; color:@SUB@; }
+.card-title { font-size:17px; font-weight:600; color:@INK@; letter-spacing:-0.01em; line-height:1.4; }
+.meta { font-size:14px; color:@SUB@; line-height:1.6; }
+.body { font-size:17px; line-height:1.95; white-space:pre-wrap; color:@INK@; max-width:68ch; }
+.gap { height:18px; } .gap-m { height:44px; } .gap-l { height:90px; }
 
-/* ===== 사진 / 패턴 ===== */
-.ph { width:100%; border-radius:18px; display:flex; align-items:flex-end; padding:18px;
-      color:#fff; font-size:18px; font-weight:700; letter-spacing:-0.01em; }
-.stImage img { border-radius:18px; }
+/* ===== 위쪽 가로 메뉴 ===== */
+.st-key-topnav { padding-left:max(0px, calc(170px - (100vw - 1200px) / 2)); padding-bottom:10px; border-bottom:1px solid @LINE@; }
+.logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; letter-spacing:-0.01em; color:@INK@; }
+.logo i { font-style:normal; width:30px; height:30px; border-radius:9px; background:@INK@; color:#fff; display:flex;
+  align-items:center; justify-content:center; font-size:13px; font-weight:800; }
+.st-key-navlinks [data-testid="stHorizontalBlock"] { justify-content:center; }
+.st-key-navlinks .stButton>button { background:transparent !important; border:none !important; min-height:36px; padding:0 4px;
+  color:@SUB@; font-weight:500; border-radius:0; }
+.st-key-navlinks .stButton>button:hover, .st-key-navlinks .stButton>button[kind^="primary"]:hover { color:@INK@ !important; background:transparent !important; }
+.st-key-navlinks .stButton>button[kind^="primary"] { color:@INK@ !important; font-weight:700; box-shadow:inset 0 -2px 0 @INK@; }
+.st-key-navlinks .stButton>button p { color:inherit !important; }
+@media (max-width: 900px) { .st-key-navlinks { display:none; } }
 
+/* ===== 검색 카드 ===== */
+.st-key-searchbar { max-width:820px; margin:30px auto 0 auto; background:#fff; border:1px solid @LINE@; border-radius:22px;
+  padding:14px 16px 14px 22px !important; box-shadow:0 14px 40px rgba(0,0,0,.08); }
+.st-key-searchbar label p { font-size:12.5px !important; color:@SUB@ !important; }
+.st-key-searchbar .stTextInput input, .st-key-searchbar [data-baseweb="select"] > div { background:@SOFT@ !important; border:none !important; }
+.st-key-searchgo .stButton button { width:50px !important; height:50px; min-height:50px; padding:0 !important; border-radius:50% !important;
+  background:@INK@ !important; color:#fff !important; border:none !important; }
+.st-key-searchgo .stButton button:hover { background:#333 !important; }
+.st-key-searchgo .stButton button p { display:none; }
+.st-key-searchgo .stButton button [data-testid="stIconMaterial"] { color:#fff !important; font-size:22px !important; margin:0 !important; }
 
-/* ===== 히어로: 컨테이너 배경에 사진을 깔고 그 위에 글자·버튼 ===== */
-.st-key-hero { border-radius:24px; min-height:460px; padding:56px 56px 48px 56px !important;
-  justify-content:flex-end; background-size:cover !important; background-position:center !important; }
-.st-key-hero .stButton>button { background:#fff; color:@INK@; border:none; border-radius:999px; padding:0 22px; }
-.st-key-hero .stButton>button:hover { background:#E9E9E6; color:@INK@; }
+/* ===== 지도 영역 ===== */
+.mapzone { position:relative; height:560px; margin-top:26px; }
+.mapzone::before { content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(115deg, transparent 49.6%, #E2E2E2 49.6%, #E2E2E2 50.4%, transparent 50.4%) 0 0 / 460px 320px,
+    linear-gradient(28deg, transparent 49.7%, #E8E8E8 49.7%, #E8E8E8 50.3%, transparent 50.3%) 0 0 / 280px 400px,
+    linear-gradient(170deg, transparent 49.8%, #EDEDED 49.8%, #EDEDED 50.2%, transparent 50.2%) 0 0 / 200px 240px,
+    repeating-linear-gradient(0deg, #F1F1F1 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, #F1F1F1 0 1px, transparent 1px 44px), #FAFAFA;
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 45%, transparent 78%);
+          mask-image:radial-gradient(ellipse at center, #000 45%, transparent 78%); }
+.pin { position:absolute; width:58px; height:58px; border-radius:50%; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.22);
+  background-size:cover !important; background-position:center !important; transform:translate(-50%,-50%); transition:transform .2s; }
+.pin:hover { transform:translate(-50%,-50%) scale(1.12); }
+.feature { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:300px; background:#fff; border-radius:20px;
+  padding:12px; box-shadow:0 20px 50px rgba(0,0,0,.18); text-decoration:none !important; color:@INK@ !important; }
+.feature .img { height:170px; border-radius:14px; background-size:cover !important; background-position:center !important; position:relative; }
+.feature .img em { position:absolute; top:10px; right:10px; font-style:normal; font-size:11px; font-weight:700; background:#fff;
+  padding:3px 9px; border-radius:999px; color:@INK@; }
+.feature b { display:block; font-size:16px; margin:12px 4px 2px 4px; }
+.feature .row { display:flex; justify-content:space-between; align-items:center; margin:10px 4px 2px 4px; font-size:13px; color:@SUB@; }
+.feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600; }
+@media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
+@media (max-width: 700px) { .mapzone { height:440px; } .pin { width:44px; height:44px; } }
 
-/* ===== 6가지 관점 띠 (로고 줄처럼) ===== */
-.views-strip { display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;
-  padding:26px 6px; border-top:1px solid @LINE@; border-bottom:1px solid @LINE@; }
-.views-strip div { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:@INK@; }
-.views-strip i { font-style:normal; width:30px; height:30px; border-radius:50%; display:inline-flex;
-  align-items:center; justify-content:center; color:#fff; font-size:14px; }
-.views-strip span { font-weight:400; font-size:13px; color:@SUB@; }
+/* ===== 숫자 줄 ===== */
+.stats-row { display:grid; grid-template-columns:repeat(4, 1fr); border-top:1px solid @LINE@; border-bottom:1px solid @LINE@; }
+.stats-row div { padding:28px 8px; display:flex; align-items:baseline; gap:12px; }
+.stats-row b { font-size:clamp(30px, 3.4vw, 42px); font-weight:600; letter-spacing:-0.03em; color:@INK@; }
+.stats-row span { font-size:12px; color:@SUB@; line-height:1.35; text-transform:uppercase; letter-spacing:.03em; }
+@media (max-width: 700px) { .stats-row { grid-template-columns:repeat(2, 1fr); } }
 
 /* ===== 카드 ===== */
-div[class*="st-key-card"], div[class*="st-key-panel"], div[class*="st-key-tile"] {
-  background:@WHITE@; border:1px solid @LINE@ !important; border-radius:22px !important; padding:22px !important; }
-div[class*="st-key-card"] { transition:transform .2s ease, box-shadow .2s ease; }
-div[class*="st-key-card"]:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(0,0,0,.09); }
-div[class*="st-key-card"] .stButton>button { border:none; background:@SOFT@; }
-div[class*="st-key-card"] .stButton>button:hover { background:@INK@; color:#fff; }
-@media (prefers-reduced-motion: reduce) { div[class*="st-key-card"] { transition:none; } div[class*="st-key-card"]:hover { transform:none; } }
+div[class*="st-key-card"] { background:#fff; border:1px solid @LINE@; border-radius:22px; padding:22px 24px !important; }
+div[class*="st-key-soft"] { background:@SOFT@; border-radius:22px; padding:22px 24px !important; }
+div[class*="st-key-tile"] { background:#fff; border:1px solid @LINE@; border-radius:22px; padding:14px 14px 18px 14px !important;
+  transition:transform .2s ease, box-shadow .2s ease; }
+div[class*="st-key-tile"]:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(0,0,0,.09); }
+@media (prefers-reduced-motion: reduce) { div[class*="st-key-tile"] { transition:none; } div[class*="st-key-tile"]:hover { transform:none; } }
+.stImage img { border-radius:16px; }
+.ph { width:100%; border-radius:16px; display:flex; align-items:flex-end; padding:16px; color:#fff; font-size:16px; font-weight:600; }
+.big { font-size:46px; font-weight:600; letter-spacing:-0.03em; line-height:1; color:@INK@; }
+.stack { position:relative; height:150px; }
+.stack div { position:absolute; width:150px; height:105px; border-radius:14px; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.18);
+  background-size:cover !important; background-position:center !important; }
 
-/* ===== 단계 (How it works) ===== */
-.step { display:flex; gap:16px; padding:18px 0; border-bottom:1px solid @LINE@; }
-.step > i { font-style:normal; flex:0 0 40px; height:40px; border-radius:50%; background:@INK@; color:#fff;
-  display:flex; align-items:center; justify-content:center; font-size:15px; }
-.step b { font-size:17px; } .step p { margin:4px 0 0 0; font-size:14.5px; color:@SUB@; line-height:1.65; }
-.badge-round { position:absolute; top:22px; right:22px; width:104px; height:104px; border-radius:50%;
-  background:rgba(255,255,255,.82); backdrop-filter:blur(6px); display:flex; align-items:center;
-  justify-content:center; text-align:center; font-size:13px; font-weight:700; line-height:1.4; color:@INK@; }
-
-/* ===== 관점 배지 · 태그 · 정보 줄 ===== */
-.view { display:inline-flex; align-items:center; gap:6px; padding:3px 11px; border-radius:999px;
-        font-size:13px; font-weight:500; color:@INK@; background:@SOFT@; vertical-align:middle; }
+/* 관점 블록 · 배지 · 태그 · 정보 줄 */
+.vtiles { display:flex; gap:6px; height:120px; }
+.vtiles.sm { height:70px; }
+.vt { border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; min-width:52px; }
+.vt b { font-size:20px; font-weight:600; } .vtiles.sm .vt b { font-size:15px; }
+.vt span { font-size:12.5px; font-weight:600; }
+.empty { display:flex; align-items:center; justify-content:center; min-height:90px; border-radius:16px; background:@SOFT@;
+  color:@SUB@; font-size:14px; text-align:center; padding:14px; }
+.view { display:inline-flex; align-items:center; gap:6px; padding:3px 11px; border-radius:999px; font-size:13px; font-weight:500;
+  color:@INK@; background:@SOFT@; vertical-align:middle; white-space:nowrap; }
 .view i { width:8px; height:8px; border-radius:50%; display:inline-block; }
-.tag { display:inline-block; padding:4px 12px; margin:0 6px 6px 0; border-radius:999px;
-       border:1px solid @LINE@; font-size:13px; color:@SUB@; background:#fff; }
-.info-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid @LINE@; font-size:15px; }
-.info-row span:first-child { color:@SUB@; }
-.hbar { display:flex; height:14px; border-radius:999px; overflow:hidden; gap:2px; margin:10px 0 8px 0; }
-.hbar div { height:100%; }
-.notice { background:@SOFT@; border-radius:14px; padding:14px 18px; font-size:14px; line-height:1.75; color:@SUB@; }
+.tag { display:inline-block; padding:4px 12px; margin:0 6px 6px 0; border-radius:999px; font-size:13px; color:@SUB@; background:@SOFT@; }
+.info-row { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid @LINE@; font-size:15px; }
+.info-row span:first-child { color:@SUB@; white-space:nowrap; }
+.notice { background:@SOFT@; border-radius:16px; padding:14px 18px; font-size:14px; line-height:1.75; color:@SUB@; }
 .notice b { color:@INK@; }
-
-/* ===== 사진 올리기: 점선 드래그 & 드롭 칸 ===== */
-[data-testid="stFileUploaderDropzone"] { display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:12px; min-height:210px; padding:28px 20px !important; border:2px dashed #A8A8A4 !important; border-radius:16px !important;
-  background:#FAFAF8 !important; text-align:center; cursor:pointer; transition:border-color .2s, background .2s; }
-[data-testid="stFileUploaderDropzone"]:hover { border-color:@INK@ !important; background:#F2F2EF !important; }
-[data-testid="stFileUploaderDropzone"]::before { content:"📷"; font-size:34px; line-height:1; }
-[data-testid="stFileUploaderDropzone"] button { order:2; border-radius:10px !important; border:1px solid #BDBDB8 !important;
-  background:#FFFFFF !important; min-height:42px; padding:0 18px !important; }
-[data-testid="stFileUploaderDropzone"] button p { font-size:0 !important; }
-[data-testid="stFileUploaderDropzone"] button p::after { content:"내 컴퓨터에서 찾기"; font-size:15px; font-weight:600; color:@INK@; }
-[data-testid="stFileUploaderDropzone"] button [data-testid="stIconMaterial"] { color:@INK@ !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] { order:3; }
-[data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderDropzoneInstructions"] div { width:100%; }
-[data-testid="stFileUploaderDropzoneInstructions"] span { font-size:0 !important; white-space:normal !important; display:block; }
-[data-testid="stFileUploaderDropzoneInstructions"] span::before { content:"버튼을 누르거나, 사진을 이곳에 끌어다 놓으세요 (드래그 & 드롭)";
-  display:block; font-size:14.5px; color:#2F5FA8; font-weight:500; margin-bottom:6px; white-space:normal; line-height:1.5; }
-[data-testid="stFileUploaderDropzoneInstructions"] span::after { content:"JPG · PNG · WEBP  |  여러 장 가능  |  파일 1개당 최대 200MB";
-  display:block; font-size:13px; color:@SUB@; white-space:normal; line-height:1.5; }
-.upload-note { font-size:13px; color:#C0392B; line-height:1.6; margin-top:8px; }
+.feat-row { display:flex; gap:14px; align-items:flex-start; }
+.feat-row > i { font-style:normal; flex:0 0 42px; height:42px; border-radius:12px; background:@INK@; color:#fff; display:flex;
+  align-items:center; justify-content:center; font-size:17px; }
+.step { display:flex; gap:16px; padding:18px 0; border-bottom:1px solid @LINE@; }
+.step > i { font-style:normal; flex:0 0 40px; height:40px; border-radius:50%; background:@INK@; color:#fff; display:flex;
+  align-items:center; justify-content:center; font-size:15px; font-weight:700; }
+.step b { font-size:17px; } .step p { margin:4px 0 0 0; font-size:15px; color:@SUB@; line-height:1.7; }
+.cmt { display:flex; gap:14px; padding:16px 0; border-bottom:1px solid @LINE@; }
+.cmt > i { font-style:normal; flex:0 0 40px; height:40px; border-radius:50%; background:@SOFT@; color:@INK@; display:flex;
+  align-items:center; justify-content:center; font-weight:700; }
+.cmt p { margin:6px 0 0 0; font-size:15.5px; line-height:1.7; }
 
 /* ===== 버튼 · 입력 ===== */
-.stButton>button, .stFormSubmitButton>button { border-radius:999px; min-height:44px; padding:0 20px;
-  font-weight:600; border:1px solid @INK@; background:transparent; color:@INK@; }
-.stButton>button:hover, .stFormSubmitButton>button:hover { background:@INK@; color:#fff; border-color:@INK@; }
-.stButton>button[kind^="primary"], .stFormSubmitButton>button[kind^="primary"] { background:@INK@; color:#fff; }
-.stButton>button[kind^="primary"]:hover, .stFormSubmitButton>button[kind^="primary"]:hover { background:#333; }
+.stButton>button, .stFormSubmitButton>button { border-radius:999px; min-height:44px; padding:0 20px; font-weight:600;
+  border:1px solid @LINE@; background:#fff; color:@INK@; }
+.stButton>button:hover, .stFormSubmitButton>button:hover { border-color:@INK@; color:@INK@; background:#fff; }
+.stButton>button[kind^="primary"], .stFormSubmitButton>button[kind^="primary"] { background:@INK@; color:#fff; border-color:@INK@; }
+.stButton>button[kind^="primary"]:hover, .stFormSubmitButton>button[kind^="primary"]:hover { background:#333; color:#fff; }
 .stButton>button[kind="tertiary"] { border:none; background:transparent; min-height:30px; padding:0; color:@SUB@; }
-.stButton>button[kind="tertiary"]:hover { color:@INK@; background:transparent; text-decoration:underline; }
-button:focus-visible { outline:3px solid #2f72b8 !important; outline-offset:2px; }
+.stButton>button[kind="tertiary"]:hover { color:@INK@; text-decoration:underline; }
+button:focus-visible { outline:3px solid #2F6CA8 !important; outline-offset:2px; }
 .stTextInput input, .stTextArea textarea { background:#fff; border-radius:12px; font-size:16px; }
 div[data-testid="stForm"] { border:none; padding:0; }
 [role="radiogroup"] > button[data-variant="pills"] { border-radius:999px; min-height:38px; background:#fff; border-color:@LINE@; }
 [role="radiogroup"] > button[data-variant="pills"][aria-checked="true"] { background:@INK@; border-color:@INK@; }
 [role="radiogroup"] > button[data-variant="pills"][aria-checked="true"] p { color:#fff; font-weight:600; }
 
-/* ===== 왼쪽 휴대폰형 메뉴 ===== */
-section[data-testid="stSidebar"] { background:transparent; border:none; }
+/* ===== 사진 올리기: 점선 드래그 & 드롭 칸 ===== */
+[data-testid="stFileUploaderDropzone"] { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; min-height:210px; padding:28px 20px !important; border:2px dashed #BDBDBD !important; border-radius:18px !important;
+  background:#FAFAFA !important; text-align:center; cursor:pointer; transition:border-color .2s, background .2s; }
+[data-testid="stFileUploaderDropzone"]:hover { border-color:@INK@ !important; background:#F3F3F3 !important; }
+[data-testid="stFileUploaderDropzone"]::before { content:"📷"; font-size:34px; line-height:1; }
+[data-testid="stFileUploaderDropzone"] button { order:2; border-radius:999px !important; border:none !important;
+  background:@INK@ !important; min-height:42px; padding:0 20px !important; }
+[data-testid="stFileUploaderDropzone"] button p { font-size:0 !important; }
+[data-testid="stFileUploaderDropzone"] button p::after { content:"내 컴퓨터에서 찾기"; font-size:15px; font-weight:600; color:#fff; }
+[data-testid="stFileUploaderDropzone"] button [data-testid="stIconMaterial"] { color:#fff !important; }
+[data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderDropzoneInstructions"] div { order:3; width:100%; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-size:0 !important; white-space:normal !important; display:block; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::before { content:"버튼을 누르거나, 사진을 이곳에 끌어다 놓으세요 (드래그 & 드롭)";
+  display:block; font-size:14.5px; color:#2F5FA8; font-weight:500; margin-bottom:6px; line-height:1.5; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::after { content:"JPG · PNG · WEBP  |  여러 장 가능  |  파일 1개당 최대 200MB";
+  display:block; font-size:13px; color:@SUB@; line-height:1.5; }
+.upload-note { font-size:13px; color:#B03A2E; line-height:1.6; margin-top:8px; }
+
+/* ===== 왼쪽 메뉴 (☰ MENU 로 열고 닫기) ===== */
+section[data-testid="stSidebar"] { background:#fff; border-right:1px solid @LINE@; }
 section[data-testid="stSidebar"] > div { background:transparent; }
-section[data-testid="stSidebar"] > [data-testid="stSidebarContent"] { background:#FFFFFF !important; }
+section[data-testid="stSidebar"] > [data-testid="stSidebarContent"] { background:#fff !important; }
 [data-testid="stSidebarResizeHandle"] { display:none; }
-[data-testid="stSidebarContent"] { margin:14px; width:calc(100% - 28px) !important; padding:0 !important; height:calc(100vh - 28px); background:#fff;
-  border-radius:22px; overflow:hidden auto; box-shadow:0 18px 50px rgba(0,0,0,.12); border:1px solid @LINE@;
-  display:flex; flex-direction:column; }
-[data-testid="stSidebarHeader"] { background:@INK@; padding:9px 14px 9px 20px !important; margin:0 !important;
-  min-height:36px; height:36px; align-items:center; justify-content:space-between; }
-[data-testid="stSidebarHeader"]::before { content:"▂▄▆█    ARCHI·LOG    ▮▮▮▯"; white-space:pre;
-  font-family:var(--mono); font-size:12px; font-weight:500; color:#FFFFFF; letter-spacing:.04em; }
+[data-testid="stSidebarContent"] { padding:0 !important; display:flex; flex-direction:column; height:100vh; }
+[data-testid="stSidebarHeader"] { height:0 !important; min-height:0 !important; padding:0 !important; margin:0 !important; }
 [data-testid="stSidebarHeader"] [data-testid="stLogoSpacer"] { display:none; }
-/* ===== ☰ MENU 버튼: 누를 때마다 왼쪽 메뉴가 열리고 닫힘 =====
-   메뉴가 열려 있을 때는 '접기' 버튼, 닫혀 있을 때는 '펼치기' 버튼을 같은 자리·같은 모양으로 꾸민다 */
+[data-testid="stSidebarUserContent"] { padding:84px 20px 20px 20px !important; flex:1; display:flex; flex-direction:column; min-height:0; }
+[data-testid="stSidebarUserContent"] > div { flex:1; display:flex; flex-direction:column; }
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { flex:1; gap:2px; }
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] > div:last-child { margin-top:auto; }
+[data-testid="stSidebarUserContent"] [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
+[data-testid="stSidebarUserContent"] .stButton>button { justify-content:flex-start; border:none; background:transparent; min-height:48px;
+  padding:0 14px; border-radius:14px; font-size:15px; font-weight:500; color:@INK@; }
+[data-testid="stSidebarUserContent"] .stButton>button > div { width:100%; justify-content:flex-start; }
+[data-testid="stSidebarUserContent"] .stButton>button:hover { background:@SOFT@; }
+[data-testid="stSidebarUserContent"] .stButton>button[kind^="primary"] { background:@SOFT@; color:@INK@; font-weight:700; }
+.side-title { font-size:12px; font-weight:600; color:@SUB@; letter-spacing:.08em; margin:0 0 10px 14px; }
+.side-foot { border-top:1px solid @LINE@; padding:16px 14px 4px 14px; font-size:14px; font-weight:600; color:@INK@; }
+.side-foot small { display:block; font-size:12px; font-weight:400; color:@SUB@; margin-top:2px; }
+
+/* ===== ☰ MENU 버튼 (열려 있을 때도, 닫혀 있을 때도 같은 자리) ===== */
 [data-testid="stSidebarCollapseButton"] { display:flex !important; visibility:visible !important; opacity:1 !important;
-  position:fixed !important; top:16px; left:316px; z-index:1001; }
+  position:fixed !important; top:16px; left:18px; z-index:1001; }
 [data-testid="stExpandSidebarButton"] { position:fixed !important; top:16px !important; left:18px !important; z-index:1001; }
 [data-testid="stSidebarCollapseButton"] button, button[data-testid="stExpandSidebarButton"] {
   display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:44px !important;
-  min-width:124px; padding:0 22px !important; border-radius:999px !important; background:#E9E8E3 !important;
-  border:none !important; box-shadow:0 4px 14px rgba(0,0,0,.10); transition:background .15s ease; }
-[data-testid="stSidebarCollapseButton"] button:hover, button[data-testid="stExpandSidebarButton"]:hover { background:#DCDBD5 !important; }
+  min-width:124px; padding:0 22px !important; border-radius:999px !important; background:@SOFT@ !important;
+  border:1px solid @LINE@ !important; }
+[data-testid="stSidebarCollapseButton"] button:hover, button[data-testid="stExpandSidebarButton"]:hover { background:#ECECEA !important; }
 [data-testid="stSidebarCollapseButton"] button > span, button[data-testid="stExpandSidebarButton"] > span { display:none !important; }
 [data-testid="stSidebarCollapseButton"] button::after, button[data-testid="stExpandSidebarButton"]::after {
-  content:"☰  MENU"; white-space:pre; font-family:var(--mono); font-size:14px; font-weight:500; letter-spacing:.14em; color:@INK@; }
-@media (max-width: 640px) { [data-testid="stSidebarCollapseButton"] { left:auto; right:16px; } }
-[data-testid="stSidebarUserContent"] { padding:0 !important; counter-reset:menu; flex:1; display:flex; flex-direction:column; min-height:0; }
-[data-testid="stSidebarUserContent"] [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
-[data-testid="stSidebarUserContent"] > div { flex:1; display:flex; flex-direction:column; }
-[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { flex:1; gap:0; }
-[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] > div:last-child { margin-top:auto; }
-[data-testid="stSidebarUserContent"] .stButton>button > div { width:100%; justify-content:flex-start; }
-.phone-title { display:flex; justify-content:space-between; align-items:center; padding:22px 24px 18px 24px;
-  border-bottom:1px solid @LINE@; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:27px;
-  letter-spacing:.16em; color:@INK@; }
-.phone-title span { font-family:var(--mono); font-style:normal; font-size:11px; color:#8A8A8A; letter-spacing:0; }
-[data-testid="stSidebarUserContent"] .stButton { counter-increment:menu; }
-[data-testid="stSidebarUserContent"] .stButton>button { justify-content:flex-start; border:none;
-  border-bottom:1px solid @LINE@; border-radius:0; background:transparent; min-height:54px; padding:0 24px;
-  color:@INK@; font-weight:500; font-size:15px; }
-[data-testid="stSidebarUserContent"] .stButton>button::before { content:counter(menu); display:inline-flex;
-  align-items:center; justify-content:center; width:22px; height:22px; margin-right:14px; border:1px solid #9A9A9A;
-  border-radius:6px; font-family:var(--mono); font-size:11px; color:#555; }
-[data-testid="stSidebarUserContent"] .stButton>button:hover { background:@SOFT@; color:@INK@; }
-[data-testid="stSidebarUserContent"] .stButton>button[kind^="primary"] { background:@SOFT@; font-weight:700; color:@INK@; }
-[data-testid="stSidebarUserContent"] .stButton>button[kind^="primary"]::before { background:@INK@; color:#fff; border-color:@INK@; }
-.phone-cta { margin:22px 24px 0 24px; }
-.phone-sign { text-align:center; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:16px;
-  letter-spacing:.16em; color:#7A7A7A; margin:34px 0 8px 0; }
-.phone-foot { display:flex; justify-content:space-between;
-  padding:15px 24px; border-top:1px solid @LINE@; background:#fff; font-family:var(--mono); font-size:12px; color:#555; }
-.phone-foot { justify-content:center; font-size:12.5px; color:@INK@; letter-spacing:.02em; }
+  content:"☰  MENU"; white-space:pre; font-size:14px; font-weight:600; letter-spacing:.14em; color:@INK@; }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding:76px 16px 60px 16px; } .st-key-topnav { padding-left:0; } }
 
 @PILLS@
 </style>
 """
-    tokens = {"BG": BG, "WHITE": WHITE, "INK": INK, "SUB": SUB, "LINE": LINE, "SOFT": SOFT,
+    tokens = {"BG": BG, "SOFT": SOFT, "INK": INK, "SUB": SUB, "LINE": LINE, "ACCENT": ACCENT,
               "PILLS": "\n".join(pill_rules)}
     for key, value in tokens.items():
         css = css.replace(f"@{key}@", value)
@@ -266,6 +308,15 @@ st.session_state.setdefault("form_round", 0)
 # → 링크로 여러 사람이 동시에 접속해도 다른 사람이 방금 남긴 글·시선이 보이고,
 #   내가 저장할 때 다른 사람의 시선을 덮어쓰지 않는다.
 posts = core.load_posts()
+
+# 지도 위 핀·카드를 누르면 주소 끝에 ?post=번호 가 붙어서 들어온다 → 그 기록으로 이동
+if "post" in st.query_params:
+    try:
+        st.session_state.page = "DETAIL"
+        st.session_state.post_id = int(st.query_params["post"])
+    except ValueError:
+        pass
+    st.query_params.clear()
 
 
 def commit(message=None):
@@ -297,15 +348,20 @@ def tags_html(tags):
     return "".join(f'<span class="tag">#{esc(t)}</span>' for t in tags)
 
 
-def strip_html(counts):
+def view_tiles(counts, small=False, empty_text="아직 시선이 없습니다"):
+    """관점 비율을 둥근 블록으로. 블록 너비 = 비율, 블록 안에 % 와 관점 이름을 직접 적는다."""
     percents = core.to_percent(counts)
-    bar, legend = "", []
+    blocks = ""
     for v in core.VIEW_NAMES:
-        if percents[v] > 0:
-            bar += f'<div title="{v} {percents[v]:.0f}%" style="width:{percents[v]}%;background:{charts.VIEW_COLORS[v]}"></div>'
-            legend.append(f'<span style="display:inline-flex;align-items:center;gap:6px">{view_badge(v)}'
-                          f'<span class="mono">{percents[v]:.0f}%</span></span>')
-    return f'<div class="hbar">{bar}</div><div style="display:flex;flex-wrap:wrap;gap:6px 12px">{"".join(legend)}</div>'
+        p = percents[v]
+        if p <= 0:
+            continue
+        ink = INK if v in LIGHT_VIEWS else "#FFFFFF"
+        blocks += (f'<div class="vt" style="flex:{p} 1 0;background:{charts.VIEW_COLORS[v]};color:{ink}" '
+                   f'title="{v} {p:.0f}%"><b>{p:.0f}%</b><span>{esc(v)}</span></div>')
+    if not blocks:
+        return f'<div class="empty">{esc(empty_text)}</div>'
+    return f'<div class="vtiles{" sm" if small else ""}">{blocks}</div>'
 
 
 @st.cache_data(show_spinner=False)
@@ -315,11 +371,11 @@ def thumbnail(path, ratio=4 / 3, width=900):
 
 
 @st.cache_data(show_spinner=False)
-def photo_data_uri(path, ratio=16 / 9):
+def photo_data_uri(path, ratio=16 / 9, width=1000):
     """사진을 CSS 배경에 넣을 수 있는 문자열로 만든다 (원래 색 그대로)."""
-    img = thumbnail(path, ratio, 1600)
+    img = thumbnail(path, ratio, width)
     buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=82)
+    img.save(buf, format="JPEG", quality=80)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
@@ -331,21 +387,20 @@ def first_photo(post):
     return None
 
 
-def background_of(post, ratio=16 / 9):
+def background_of(post, ratio=16 / 9, width=1000):
     path = first_photo(post)
     if path:
-        return f"url('{photo_data_uri(path, ratio)}')"
+        return f"url('{photo_data_uri(path, ratio, width)}')"
     return PATTERNS[post["id"] % len(PATTERNS)]
 
 
-def show_cover(post, ratio=4 / 5, label=True):
+def show_cover(post, ratio=4 / 3):
     path = first_photo(post)
     if path:
         st.image(thumbnail(path, ratio), width="stretch")
         return
-    text = esc(post["building"] or post["title"]) if label else ""
     st.markdown(f'<div class="ph" style="background:{PATTERNS[post["id"] % len(PATTERNS)]};'
-                f'aspect-ratio:{ratio}">{text}</div>', unsafe_allow_html=True)
+                f'aspect-ratio:{ratio}">{esc(post["building"] or post["title"])}</div>', unsafe_allow_html=True)
 
 
 def view_picker(label, key):
@@ -354,55 +409,68 @@ def view_picker(label, key):
                         help=" / ".join(f"{v}: {d}" for v, d in core.VIEWS.items()))
 
 
-def page_head(eyebrow, title, lead=""):
-    st.markdown(f'<div class="mono">{esc(eyebrow)}</div><div class="h-l" style="margin-top:6px">{esc(title)}</div>'
-                + (f'<p class="lead" style="margin-top:10px">{esc(lead)}</p>' if lead else ""),
-                unsafe_allow_html=True)
-    st.markdown('<div class="gap-s"></div>', unsafe_allow_html=True)
+def page_head(title, sub):
+    st.markdown(f'<div class="gap"></div><div class="page-title">{esc(title)}</div>'
+                f'<div class="page-sub">{esc(sub)}</div><div class="gap"></div>', unsafe_allow_html=True)
 
 
 # ------------------------------------------------------------------
-# 왼쪽 휴대폰형 메뉴
+# 메뉴 (위쪽 가로 메뉴 + ☰ MENU 로 여는 왼쪽 메뉴)
 # ------------------------------------------------------------------
-MENU = [("FEED", "처음 화면"), ("WRITE", "건축 기록하기"), ("SEARCH", "기록 찾아보기"),
+MENU = [("FEED", "홈"), ("WRITE", "기록하기"), ("SEARCH", "찾아보기"),
         ("INSIGHT", "시선 분석"), ("GUIDE", "이용 가이드")]
+current = "FEED" if st.session_state.page == "DETAIL" else st.session_state.page
 
 with st.sidebar:
-    st.markdown('<div class="phone-title"><span>◀</span>MENU<span>▶</span></div>', unsafe_allow_html=True)
-    current = "FEED" if st.session_state.page == "DETAIL" else st.session_state.page
+    st.markdown('<div class="side-title">MENU</div>', unsafe_allow_html=True)
     for page, label in MENU:
-        if st.button(label, key=f"menu_{page}", width="stretch",
+        if st.button(label, key=f"side_{page}", width="stretch",
                      type="primary" if page == current else "secondary"):
             go(page)
             st.rerun()
-    st.markdown('<div class="phone-sign">Archi · Log</div>'
-                f'<div class="phone-foot">{esc(STUDENT_LABEL)}</div>',
+    st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>ARCHI.LOG · 같은 건물, 다른 시선</small></div>',
                 unsafe_allow_html=True)
+
+with st.container(key="topnav"):
+    a, b, c = st.columns([1.3, 3.4, 1.3], vertical_alignment="center")
+    a.markdown('<div class="logo"><i>A</i>ARCHI.LOG</div>', unsafe_allow_html=True)
+    with b:
+        with st.container(key="navlinks"):
+            cols = st.columns(len(MENU), gap="small")
+            for col, (page, label) in zip(cols, MENU):
+                if col.button(label, key=f"top_{page}", width="stretch",
+                              type="primary" if page == current else "secondary"):
+                    go(page)
+                    st.rerun()
+    with c:
+        if st.button("＋ 기록하기", key="top_cta", type="primary", width="stretch"):
+            go("WRITE")
+            st.rerun()
 
 if "flash" in st.session_state:
     st.toast(st.session_state.pop("flash"))
 
 
 # ------------------------------------------------------------------
-# 아카이브 카드 (세로 사진 + 제목 + 시선 수)
+# 기록 카드 그리드
 # ------------------------------------------------------------------
 def post_card(post, key):
-    with st.container(border=True, key=f"card_{key}_{post['id']}"):
-        show_cover(post, ratio=4 / 5)
-        st.markdown(f'<div class="h-m" style="font-size:18px;margin-top:12px">{esc(post["title"])}</div>'
-                    f'<div class="meta">{esc(post["building"] or post["location"])}'
-                    f'{" · " + esc(post["architect"]) if post["architect"] else ""}</div>'
-                    f'<div style="margin:10px 0 2px 0">{view_badge(post["my_view"])} '
-                    f'<span class="mono">&nbsp;시선 {len(post["comments"])}</span></div>',
+    with st.container(key=f"tile_{key}_{post['id']}"):
+        show_cover(post, ratio=4 / 3)
+        meta = " · ".join(x for x in [post["building"] or post["location"], post["architect"]] if x)
+        st.markdown(f'<div class="card-title" style="margin:12px 4px 0 4px">{esc(post["title"])}</div>'
+                    f'<div class="meta" style="margin:0 4px">{esc(meta)}</div>'
+                    f'<div style="margin:10px 4px 6px 4px">{view_badge(post["my_view"])} '
+                    f'<span class="meta">&nbsp;시선 {len(post["comments"])}</span></div>',
                     unsafe_allow_html=True)
         if st.button("열어보기 →", key=f"open_{key}_{post['id']}", width="stretch"):
             go("DETAIL", post["id"])
             st.rerun()
 
 
-def card_grid(items, key, columns=3):
+def card_grid(items, key, columns=4):
     if not items:
-        st.markdown('<div class="notice">조건에 맞는 기록이 없습니다. 필터를 바꾸거나 새 기록을 남겨 보세요.</div>',
+        st.markdown('<div class="notice">조건에 맞는 기록이 없습니다. 조건을 바꾸거나 새 기록을 남겨 보세요.</div>',
                     unsafe_allow_html=True)
         return
     for start in range(0, len(items), columns):
@@ -413,90 +481,128 @@ def card_grid(items, key, columns=3):
 
 
 # ------------------------------------------------------------------
-# 1. 처음 화면 (랜딩)
+# 1. 홈
 # ------------------------------------------------------------------
 def page_feed():
     stats = core.overall_stats(posts)
-    hero = posts[0] if posts else None
+    latest = posts[0] if posts else None
 
-    # --- 히어로 ---
-    bg = background_of(hero) if hero else PATTERNS[0]
-    st.markdown(f'<style>.st-key-hero{{background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.5)),'
-                f'{bg};}}</style>', unsafe_allow_html=True)
-    with st.container(key="hero"):
-        st.markdown('<div class="h-xl">같은 건물,<br>다른 시선.</div>'
-                    '<div class="lead-w">내가 찍은 건축물을 기록하고, 다른 사람은 무엇으로 봤는지 '
-                    '형태·빛·재료·동선·맥락·감정 중 하나를 골라 시선을 남기는 건축 아카이브.</div>',
-                    unsafe_allow_html=True)
-        st.write("")
-        c1, c2, _ = st.columns([1.3, 1.6, 4])
-        if c1.button("기록 시작하기", key="hero_write"):
+    # --- 큰 제목 (문장 안에 사진 알약) ---
+    pill_bg = background_of(latest, ratio=1.8, width=300) if latest else PATTERNS[0]
+    st.markdown('<div class="gap-m"></div><div class="badge-top"><span><i></i>같은 건물, 다른 시선</span></div>'
+                '<div class="gap"></div>'
+                f'<h1 class="hero-title">내가 본 건축을 기록하고,<br>'
+                f'다른 <span class="hpill" style="background:{pill_bg}"></span> 시선과 비교하세요</h1>'
+                '<div class="lead">답사에서 찍은 건축 사진을 올리면, 다른 사람은 형태·빛·재료·동선·맥락·감정 중 '
+                '무엇을 먼저 봤는지 골라 시선을 남깁니다.</div>', unsafe_allow_html=True)
+
+    # --- 검색 카드 ---
+    with st.container(key="searchbar"):
+        c1, c2, c3, c4 = st.columns([2.2, 1.3, 1.3, 0.45], vertical_alignment="bottom")
+        q = c1.text_input("검색어", key="home_q", placeholder="건물, 건축가, 단어…")
+        v = c2.selectbox("관점", ["전체"] + core.VIEW_NAMES, key="home_v")
+        k = c3.selectbox("건물 유형", ["전체"] + core.CATEGORIES, key="home_k")
+        with c4:
+            with st.container(key="searchgo"):
+                if st.button("검색", key="home_go", icon=":material/search:"):
+                    st.session_state["q"] = q
+                    st.session_state["s_view"] = v
+                    st.session_state["s_cat"] = k
+                    go("SEARCH")
+                    st.rerun()
+
+    # --- 지도처럼 보이는 영역: 사진 핀 + 가운데 최신 기록 카드 ---
+    if latest:
+        pins = ""
+        for (x, y), p in zip(PIN_SPOTS, posts[1:]):
+            pins += (f'<a class="pin" href="?post={p["id"]}" target="_self" title="{esc(p["title"])}" '
+                     f'style="left:{x}%;top:{y}%;background:{background_of(p, 1, 160)}"></a>')
+        div_score = core.diversity_score(core.post_view_distribution(latest))
+        feature = (f'<a class="feature" href="?post={latest["id"]}" target="_self">'
+                   f'<div class="img" style="background:{background_of(latest, 16 / 10, 700)}"><em>NEW</em></div>'
+                   f'<b>{esc(latest["title"])}</b>'
+                   f'<div class="meta" style="margin:0 4px">{esc(" · ".join(x for x in [latest["building"], latest["location"]] if x) or latest["category"])}</div>'
+                   f'<div class="row"><span>{view_badge(latest["my_view"])} &nbsp;시선 {len(latest["comments"])} · 다양성 {div_score}</span>'
+                   f'<span class="go">열어보기</span></div></a>')
+        st.markdown(f'<div class="mapzone">{pins}{feature}</div>', unsafe_allow_html=True)
+
+    # --- 숫자 줄 ---
+    debated = core.most_debated(posts, 1)
+    st.markdown('<div class="stats-row">'
+                f'<div><b>{stats["posts"]}</b><span>기록한<br>건물</span></div>'
+                f'<div><b>{stats["comments"]}</b><span>남겨진<br>시선</span></div>'
+                f'<div><b>{stats["people"]}</b><span>참여한<br>사람</span></div>'
+                f'<div><b>{debated[0][0] if debated else 0}</b><span>최고 시선<br>다양성</span></div>'
+                '</div>', unsafe_allow_html=True)
+
+    # --- 소개 + 카드 묶음 ---
+    st.markdown('<div class="gap-l"></div>', unsafe_allow_html=True)
+    left, right = st.columns([1, 1.25], gap="large")
+    with left:
+        st.markdown('<div class="eyebrow">왜 ARCHI.LOG인가요</div>'
+                    '<div class="sec-title">같은 건물을 다르게 보는,<br>우리만의 건축 기록장</div>'
+                    '<div class="gap-m"></div>'
+                    '<p class="desc">건축 레퍼런스는 SNS 저장함, 사진 폴더, 메모장에 흩어지기 쉽습니다. '
+                    'ARCHI.LOG는 내가 직접 보고 찍은 건축을 한곳에 모으고, 같은 건물을 다른 사람은 '
+                    '어떻게 봤는지 나란히 비교할 수 있게 해 줍니다.</p>', unsafe_allow_html=True)
+        if st.button("지금 기록하기  →", key="intro_cta", type="primary"):
             go("WRITE")
             st.rerun()
-        if hero and c2.button(f"최신 기록 보기 →", key="hero_open"):
-            go("DETAIL", hero["id"])
-            st.rerun()
-
-    # --- 소개 + 숫자 ---
-    st.markdown('<div class="gap-m"></div>', unsafe_allow_html=True)
-    left, right = st.columns([1.1, 1], gap="large")
-    with left:
-        st.markdown('<div class="h-l">About ARCHI.LOG</div>'
-                    '<p class="lead" style="margin-top:16px">건축 레퍼런스는 SNS 저장함, 사진 폴더, 메모장에 흩어지기 쉽습니다. '
-                    'ARCHI.LOG는 내가 직접 보고 찍은 건축을 한곳에 기록하고, 같은 건물을 다른 사람은 어떻게 '
-                    '봤는지 나란히 비교할 수 있게 해 줍니다. 기록이 쌓일수록 나의 건축적 시선이 선명해집니다.</p>',
-                    unsafe_allow_html=True)
     with right:
-        a, b = st.columns(2)
-        for col, value, label in [(a, stats["posts"], "기록한 건물"), (b, stats["comments"], "남겨진 시선"),
-                                  (a, stats["people"], "참여한 사람"), (b, stats["architects"], "기록된 건축가")]:
-            col.markdown(f'<div class="stat">{value}</div><div class="meta" style="margin:6px 0 26px 0">{label}</div>',
-                         unsafe_allow_html=True)
-
-    # --- 6가지 관점 띠 ---
-    items = "".join(f'<div><i style="background:{charts.VIEW_COLORS[v]}">{ICONS[v]}</i>{v}'
-                    f'<span>{esc(core.VIEWS[v].split(",")[0])}</span></div>' for v in core.VIEW_NAMES)
-    st.markdown(f'<div class="gap-s"></div><div class="views-strip">{items}</div>', unsafe_allow_html=True)
+        a, b = st.columns(2, gap="small")
+        with a:
+            with st.container(key="soft_views"):
+                chips = " ".join(view_badge(v) for v in core.VIEW_NAMES)
+                st.markdown(f'<div style="line-height:2.1">{chips}</div><div class="gap"></div>'
+                            '<div class="card-title">6가지 관점</div>'
+                            '<p class="desc" style="font-size:14px;margin:4px 0 0 0">건축 비평에서 쓰는 기준으로 '
+                            '내가 무엇을 먼저 봤는지 고릅니다.</p>', unsafe_allow_html=True)
+        with b:
+            with st.container(key="soft_score"):
+                top = debated[0] if debated else None
+                st.markdown(f'<div class="feat-row"><i>◎</i></div><div class="gap"></div>'
+                            f'<div class="big">{top[0] if top else 0}</div>'
+                            '<div class="card-title" style="margin-top:8px">시선 다양성</div>'
+                            f'<p class="desc" style="font-size:14px;margin:4px 0 0 0">'
+                            f'{"가장 시선이 갈린 건물: " + esc(top[1]["title"]) if top else "시선이 쌓이면 계산됩니다."}</p>',
+                            unsafe_allow_html=True)
+        with st.container(key="soft_recent"):
+            recent = []
+            for p in posts:
+                for c in p["comments"]:
+                    recent.append((c["created_at"], c, p))
+            recent.sort(key=lambda x: x[0], reverse=True)
+            x, y = st.columns([1.1, 1], vertical_alignment="center")
+            if recent:
+                _, c, p = recent[0]
+                word = c["word"] or c["view"]
+                x.markdown(f'<div class="card-title">최근 시선</div>'
+                           f'<p class="desc" style="font-size:14px;margin:4px 0 0 0"><b style="color:{INK}">'
+                           f'“{esc(word)}”</b> — {esc(c["nickname"])} {view_badge(c["view"])}<br>{esc(p["title"])}</p>',
+                           unsafe_allow_html=True)
+            else:
+                x.markdown('<div class="card-title">최근 시선</div><p class="desc">아직 시선이 없습니다.</p>',
+                           unsafe_allow_html=True)
+            stack = "".join(f'<div style="left:{i * 34}px;top:{i * 14}px;transform:rotate({(i - 1) * 4}deg);'
+                            f'background:{background_of(p, 1.4, 360)}"></div>' for i, p in enumerate(posts[:3]))
+            y.markdown(f'<div class="stack">{stack}</div>', unsafe_allow_html=True)
 
     # --- 아카이브 ---
-    st.markdown('<div class="gap-m"></div>', unsafe_allow_html=True)
-    left, right = st.columns([1, 3], gap="large")
-    with left:
-        st.markdown('<div class="h-l">Archive</div><p class="lead" style="margin-top:12px">'
-                    '직접 보고 기록한 건축들. 관점과 유형으로 골라 볼 수 있어요.</p>', unsafe_allow_html=True)
+    st.markdown('<div class="gap-l"></div>', unsafe_allow_html=True)
+    a, b = st.columns([1, 1.5], vertical_alignment="bottom", gap="large")
+    a.markdown('<div class="eyebrow">ARCHIVE</div><div class="sec-title">기록된 건축</div>'
+               '<p class="desc" style="margin-top:10px">직접 보고 기록한 건축들. 관점과 유형으로 골라 볼 수 있어요.</p>',
+               unsafe_allow_html=True)
+    with b:
         view = view_picker("작성자의 관점", key="feed_view")
         used = [c for c in core.CATEGORIES if any(p["category"] == c for p in posts)]
         category = st.pills("건물 유형", used, key="feed_cat")
-    with right:
-        if not posts:
-            st.markdown('<div class="notice">아직 기록이 없습니다. <b>기록 시작하기</b>로 첫 건축을 올려 보세요.</div>',
-                        unsafe_allow_html=True)
-        else:
-            card_grid(core.filter_posts(posts, category or "전체", view or "전체"), key="feed")
-
-    # --- 이용 방법 ---
-    st.markdown('<div class="gap-l"></div><div class="h-l">How it works</div>'
-                '<p class="lead" style="margin-top:12px">기록부터 비교까지, 다섯 단계면 충분합니다.</p>',
-                unsafe_allow_html=True)
-    left, right = st.columns([1, 1.15], gap="large")
-    with left:
-        side = posts[1] if len(posts) > 1 else hero
-        bg = background_of(side, 1) if side else PATTERNS[1]
-        st.markdown(f'<div style="position:relative"><div class="ph" style="background:{bg};background-size:cover;'
-                    f'background-position:center;aspect-ratio:1/1"></div>'
-                    f'<div class="badge-round">6가지<br>관점</div></div>', unsafe_allow_html=True)
-    with right:
-        steps = [("📷", "사진 올리기", "답사나 여행에서 직접 찍은 건축 사진을 올립니다. 여러 장도 괜찮아요."),
-                 ("◎", "관점 고르기", "형태·빛·재료·동선·맥락·감정 중 가장 먼저 보인 것 하나를 고릅니다."),
-                 ("✎", "자유롭게 쓰기", "정해진 양식 없이 보고 느낀 것, 설계에 가져가고 싶은 것을 씁니다."),
-                 ("💬", "시선 받기", "다른 사람이 같은 건물을 어떤 관점으로 봤는지 시선을 남깁니다."),
-                 ("▤", "비교하고 분석하기", "건물마다 시선 분포가 그려지고, 시선 분석에서 전체 경향을 봅니다.")]
-        st.markdown("".join(f'<div class="step"><i>{icon}</i><div><b>{title}</b><p>{text}</p></div></div>'
-                            for icon, title, text in steps), unsafe_allow_html=True)
-        st.write("")
-        if st.button("＋ 지금 기록하기", type="primary", key="how_write"):
-            go("WRITE")
-            st.rerun()
+    st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
+    if not posts:
+        st.markdown('<div class="notice">아직 기록이 없습니다. 오른쪽 위 <b>＋ 기록하기</b>로 첫 건축을 올려 보세요.</div>',
+                    unsafe_allow_html=True)
+    else:
+        card_grid(core.filter_posts(posts, category or "전체", view or "전체"), key="feed")
 
 
 # ------------------------------------------------------------------
@@ -508,59 +614,54 @@ def page_detail():
         go("FEED")
         st.rerun()
 
-    if st.button("← 처음 화면으로", type="tertiary"):
+    st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
+    if st.button("← 홈으로", type="tertiary"):
         go("FEED")
         st.rerun()
 
-    st.markdown(f'<style>.st-key-hero{{min-height:420px;background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.6)),'
-                f'{background_of(post)};}}</style>', unsafe_allow_html=True)
-    with st.container(key="hero"):
-        st.markdown(f'<div class="mono" style="color:rgba(255,255,255,.8)">{esc(post["category"])} · NO.{post["id"]:03d}</div>'
-                    f'<div class="h-xl" style="font-size:clamp(34px,4vw,52px);margin-top:8px">{esc(post["title"])}</div>',
-                    unsafe_allow_html=True)
+    counts = core.post_view_distribution(post)
+    st.markdown(f'<div class="eyebrow">{esc(post["category"])} · NO.{post["id"]:03d}</div>'
+                f'<div class="sec-title">{esc(post["title"])}</div>'
+                f'<p class="desc" style="margin-top:8px">{esc(" · ".join(x for x in [post["building"], post["architect"], post["location"]] if x))}</p>'
+                '<div class="gap"></div>', unsafe_allow_html=True)
 
-    found = [core.image_path(n) for n in post["images"] if core.image_path(n)]
-    if len(found) > 1:
-        st.write("")
-        thumbs = st.columns(min(len(found), 5))
-        for col, path in zip(thumbs, found[:5]):
-            col.image(thumbnail(path, 1), width="stretch")
-
-    st.markdown('<div class="gap-m"></div>', unsafe_allow_html=True)
     left, right = st.columns([1.6, 1], gap="large")
     with left:
-        st.markdown(f'<div class="body">{esc(post["content"])}</div>'
-                    f'<div style="margin-top:18px">{tags_html(post["tags"])}</div>', unsafe_allow_html=True)
+        found = [core.image_path(n) for n in post["images"] if core.image_path(n)]
+        if found:
+            st.image(found[0], width="stretch")
+            if len(found) > 1:
+                thumbs = st.columns(min(len(found) - 1, 4))
+                for col, path in zip(thumbs, found[1:5]):
+                    col.image(thumbnail(path, 1), width="stretch")
+        else:
+            show_cover(post, ratio=16 / 10)
+        st.markdown(f'<div class="gap-m"></div><div class="body">{esc(post["content"])}</div>'
+                    f'<div style="margin-top:16px">{tags_html(post["tags"])}</div>', unsafe_allow_html=True)
     with right:
-        rows = [("건물", post["building"]), ("건축가", post["architect"]), ("위치", post["location"]),
-                ("작성자", post["author"]), ("작성일", post["created_at"])]
-        info = "".join(f'<div class="info-row"><span>{k}</span><span>{esc(v)}</span></div>' for k, v in rows if v)
-        st.markdown(info + f'<div class="info-row"><span>작성자의 시선</span><span>{view_badge(post["my_view"])}</span></div>',
-                    unsafe_allow_html=True)
+        with st.container(key="card_info"):
+            rows = [("건물", post["building"]), ("건축가", post["architect"]), ("위치", post["location"]),
+                    ("유형", post["category"]), ("작성자", post["author"]), ("작성일", post["created_at"])]
+            info = "".join(f'<div class="info-row"><span>{k}</span><span>{esc(v)}</span></div>' for k, v in rows if v)
+            st.markdown('<div class="card-title">건물 정보</div>' + info +
+                        f'<div class="info-row"><span>작성자의 시선</span><span>{view_badge(post["my_view"])}</span></div>'
+                        f'<div class="info-row" style="border:none"><span>시선 다양성</span><span><b>{core.diversity_score(counts)}</b> / 100</span></div>',
+                        unsafe_allow_html=True)
 
-    # 시선 분포
+    st.markdown('<div class="gap-l"></div><div class="eyebrow">SAME BUILDING, DIFFERENT EYES</div>'
+                f'<div class="sec-title" style="font-size:28px">{esc(core.compare_with_author(post))}</div>'
+                '<div class="gap"></div>', unsafe_allow_html=True)
+    st.markdown(view_tiles(counts, empty_text="아직 다른 시선이 없습니다. 아래에서 첫 시선을 남겨 보세요."),
+                unsafe_allow_html=True)
+
     st.markdown('<div class="gap-m"></div>', unsafe_allow_html=True)
-    counts = core.post_view_distribution(post)
-    with st.container(border=True, key="panel_views"):
-        st.markdown(f'<div class="mono">SAME BUILDING, DIFFERENT EYES</div>'
-                    f'<div class="h-m" style="margin:8px 0 6px 0">{esc(core.compare_with_author(post))}</div>',
-                    unsafe_allow_html=True)
-        if sum(counts.values()) > 0:
-            a, b = st.columns([5, 1], vertical_alignment="center")
-            with a:
-                show_fig(charts.view_strip(counts))
-            with b:
-                st.markdown(f'<div class="stat">{core.diversity_score(counts)}</div>'
-                            '<div class="meta">시선 다양성<br>0 같음 · 100 고르게</div>', unsafe_allow_html=True)
-
-    # 시선 남기기 + 남겨진 시선
-    st.markdown('<div class="gap-s"></div>', unsafe_allow_html=True)
     left, right = st.columns([1, 1.3], gap="large")
     with left:
-        with st.container(border=True, key="panel_comment"):
-            st.markdown('<div class="h-m">나는 이렇게 봤다</div>', unsafe_allow_html=True)
+        with st.container(key="soft_comment"):
+            st.markdown('<div class="card-title">나는 이렇게 봤다</div><p class="meta">무엇이 가장 먼저 보였나요?</p>',
+                        unsafe_allow_html=True)
             with st.form(f"comment_{post['id']}", clear_on_submit=True):
-                view = view_picker("무엇이 가장 먼저 보였나요? *", key=f"cview_{post['id']}")
+                view = view_picker("관점 *", key=f"cview_{post['id']}")
                 text = st.text_area("생각 *", height=120, max_chars=500, placeholder="이 건물에 대한 생각을 남겨 보세요")
                 c1, c2 = st.columns(2)
                 nickname = c1.text_input("닉네임 *")
@@ -573,17 +674,15 @@ def page_detail():
                     except ValueError as e:
                         st.error(str(e))
     with right:
-        st.markdown(f'<div class="h-m">남겨진 시선 {len(post["comments"])}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="card-title">남겨진 시선 {len(post["comments"])}</div>', unsafe_allow_html=True)
         if not post["comments"]:
-            st.markdown('<div class="notice" style="margin-top:12px">아직 시선이 없습니다. 왼쪽에서 첫 시선을 남겨 보세요.</div>',
-                        unsafe_allow_html=True)
+            st.markdown('<div class="gap"></div><div class="empty">아직 시선이 없습니다</div>', unsafe_allow_html=True)
         for c in reversed(post["comments"]):
             word = f' &nbsp;<b>“{esc(c["word"])}”</b>' if c["word"] else ""
             a, b = st.columns([7, 1], vertical_alignment="top")
-            a.markdown(f'<div class="step" style="padding:16px 0"><i>{esc(c["nickname"][:1])}</i><div>'
+            a.markdown(f'<div class="cmt"><i>{esc(c["nickname"][:1])}</i><div>'
                        f'<b>{esc(c["nickname"])}</b> &nbsp;{view_badge(c["view"])}{word}'
-                       f'<p style="color:{INK};font-size:15.5px">{esc(c["text"])}</p>'
-                       f'<p class="mono" style="margin-top:6px">{c["created_at"]}</p></div></div>',
+                       f'<p>{esc(c["text"])}</p><div class="meta">{c["created_at"]}</div></div></div>',
                        unsafe_allow_html=True)
             if b.button("삭제", key=f"delc_{post['id']}_{c['id']}", type="tertiary"):
                 core.delete_comment(posts, post["id"], c["id"])
@@ -613,15 +712,16 @@ def page_detail():
 
 
 # ------------------------------------------------------------------
-# 2. 건축 기록하기
+# 2. 기록하기
 # ------------------------------------------------------------------
 def page_write():
     r = st.session_state.form_round
-    page_head("NEW RECORD", "내가 본 건축", "* 표시만 필수예요. 나머지는 쓰고 싶은 만큼만 채우세요.")
+    page_head("내가 본 건축", "* 표시만 필수예요. 나머지는 쓰고 싶은 만큼만 채우세요.")
     left, right = st.columns([1, 1.4], gap="large")
     with left:
-        with st.container(border=True, key="panel_w1"):
-            st.markdown('<div class="h-m">01 · 사진</div>', unsafe_allow_html=True)
+        with st.container(key="card_w1"):
+            st.markdown('<div class="card-title">01 · 사진</div><p class="meta">답사나 여행에서 직접 찍은 사진</p>',
+                        unsafe_allow_html=True)
             files = st.file_uploader("내가 찍은 사진 (여러 장 가능)", key=f"files_{r}",
                                      type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
             st.markdown('<div class="upload-note">※ 사진이 올라가지 않으면 파일 형식(JPG·PNG·WEBP)과 크기(200MB 이하)를 '
@@ -632,22 +732,26 @@ def page_write():
                     cols[i % 2].image(ImageOps.fit(ImageOps.exif_transpose(Image.open(f)).convert("RGB"),
                                                    (400, 400)), width="stretch")
     with right:
-        with st.container(border=True, key="panel_w2"):
-            st.markdown('<div class="h-m">02 · 어떤 건물인가요</div>', unsafe_allow_html=True)
+        with st.container(key="card_w2"):
+            st.markdown('<div class="card-title">02 · 어떤 건물인가요</div><p class="meta">건물 이름·건축가·위치는 아는 만큼만</p>',
+                        unsafe_allow_html=True)
             title = st.text_input("제목 *", key=f"title_{r}", placeholder="예) 빛으로 짓는 교회")
             c1, c2, c3 = st.columns(3)
             building = c1.text_input("건물 이름", key=f"bld_{r}", placeholder="빛의 교회")
             architect = c2.text_input("건축가", key=f"arc_{r}", placeholder="안도 다다오")
             location = c3.text_input("위치", key=f"loc_{r}", placeholder="오사카")
             category = st.pills("건물 유형", core.CATEGORIES, default="기타", key=f"cat_{r}")
-        with st.container(border=True, key="panel_w3"):
-            st.markdown('<div class="h-m">03 · 나의 시선</div>', unsafe_allow_html=True)
+        st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
+        with st.container(key="card_w3"):
+            st.markdown('<div class="card-title">03 · 나의 시선</div><p class="meta">가장 먼저 보인 관점 하나와 자유로운 생각</p>',
+                        unsafe_allow_html=True)
             my_view = view_picker("무엇이 가장 먼저 보였나요? *", key=f"wview_{r}")
             content = st.text_area("자유롭게 쓰기 *", key=f"content_{r}", height=240,
                                    placeholder="무엇을 보았고, 어떻게 느꼈고, 내 설계에 무엇을 가져가고 싶은지…")
             c1, c2 = st.columns(2)
             tags = c1.text_input("태그", key=f"tags_{r}", placeholder="빛, 노출콘크리트, 여백")
             author = c2.text_input("작성자 (닉네임) *", key=f"author_{r}")
+        st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
         if st.button("기록하기", type="primary", width="stretch"):
             try:
                 post = core.add_post(posts, title, content, author, my_view or "", building,
@@ -663,77 +767,83 @@ def page_write():
 
 
 # ------------------------------------------------------------------
-# 3. 기록 찾아보기
+# 3. 찾아보기
 # ------------------------------------------------------------------
 def page_search():
-    page_head("SEARCH", "기록 찾아보기", "건물 · 건축가 · 본문 · 태그 · 시선에서 찾아요.")
-    keyword = st.text_input("검색어", key="q", label_visibility="collapsed",
-                            placeholder="예) 콘크리트, 안도, 고요")
-    freq = core.word_frequency(posts)
-    popular = [w for w, _ in sorted(freq.items(), key=lambda x: x[1], reverse=True)[:10]]
-    if popular:
-        pick = st.pills("자주 나온 단어", popular, key="q_pick")
-        if pick:
-            keyword = pick
-    if keyword:
-        results = core.search_posts(posts, keyword)
-        st.markdown(f'<p class="meta" style="margin:16px 0">“{esc(keyword)}” 결과 <b>{len(results)}</b>개</p>',
-                    unsafe_allow_html=True)
-        card_grid(results, key="search", columns=4)
+    page_head("기록 찾아보기", "건물 · 건축가 · 본문 · 태그 · 시선에서 찾아요.")
+    with st.container(key="card_search"):
+        c1, c2, c3 = st.columns([2.2, 1.2, 1.2])
+        keyword = c1.text_input("검색어", key="q", placeholder="예) 콘크리트, 안도, 고요")
+        view = c2.selectbox("관점", ["전체"] + core.VIEW_NAMES, key="s_view")
+        cat = c3.selectbox("건물 유형", ["전체"] + core.CATEGORIES, key="s_cat")
+        freq = core.word_frequency(posts)
+        popular = [w for w, _ in sorted(freq.items(), key=lambda x: x[1], reverse=True)[:10]]
+        if popular:
+            pick = st.pills("자주 나온 단어", popular, key="q_pick")
+            if pick:
+                keyword = pick
+    results = core.filter_posts(core.search_posts(posts, keyword or ""), cat, view)
+    label = f"“{esc(keyword)}” " if keyword else ""
+    st.markdown(f'<div class="gap"></div><p class="meta">{label}결과 <b>{len(results)}</b>개</p>', unsafe_allow_html=True)
+    card_grid(results, key="search")
 
 
 # ------------------------------------------------------------------
 # 4. 시선 분석
 # ------------------------------------------------------------------
 def page_insight():
-    page_head("INSIGHT", "우리는 건축을 어떻게 보는가", "기록과 시선이 쌓일수록 선명해집니다.")
+    page_head("우리는 건축을 어떻게 보는가", "기록과 시선이 쌓일수록 선명해집니다.")
     if not posts:
         st.markdown('<div class="notice">아직 분석할 기록이 없습니다.</div>', unsafe_allow_html=True)
         return
     stats = core.overall_stats(posts)
-    cols = st.columns(4)
-    for i, (col, (label, key)) in enumerate(zip(cols, [("기록한 건물", "posts"), ("남겨진 시선", "comments"),
-                                                       ("참여한 사람", "people"), ("건축가", "architects")])):
-        with col:
-            with st.container(border=True, key=f"tile_stat{i}"):
-                st.markdown(f'<div class="stat">{stats[key]}</div><div class="meta">{label}</div>',
-                            unsafe_allow_html=True)
-    left, right = st.columns([3, 2], gap="medium")
+    st.markdown('<div class="stats-row">'
+                f'<div><b>{stats["posts"]}</b><span>기록한<br>건물</span></div>'
+                f'<div><b>{stats["comments"]}</b><span>남겨진<br>시선</span></div>'
+                f'<div><b>{stats["people"]}</b><span>참여한<br>사람</span></div>'
+                f'<div><b>{stats["architects"]}</b><span>기록된<br>건축가</span></div></div><div class="gap-m"></div>',
+                unsafe_allow_html=True)
+
+    left, right = st.columns([1.5, 1], gap="medium")
     with left:
-        with st.container(border=True, key="tile_all"):
-            st.markdown('<div class="h-m">모두의 시선</div><p class="meta">작성자 관점 + 모든 시선</p>',
+        with st.container(key="card_all"):
+            st.markdown('<div class="card-title">모두의 시선</div><p class="meta">작성자 관점 + 모든 시선 (Matplotlib)</p>',
                         unsafe_allow_html=True)
             show_fig(charts.view_bars(core.overall_view_distribution(posts)))
     with right:
-        with st.container(border=True, key="tile_debate"):
-            st.markdown('<div class="h-m">시선이 가장 갈린 건물</div>', unsafe_allow_html=True)
+        with st.container(key="card_debate"):
+            st.markdown('<div class="card-title">시선이 가장 갈린 건물</div><p class="meta">시선 다양성 점수 순</p>',
+                        unsafe_allow_html=True)
             debated = core.most_debated(posts)
             if not debated:
-                st.write("시선이 2개 이상인 기록이 생기면 보여 줍니다.")
+                st.markdown('<div class="empty">시선이 2개 이상인 기록이 생기면 보여 줍니다</div>', unsafe_allow_html=True)
             for rank, (score, post) in enumerate(debated, start=1):
                 a, b = st.columns([4, 1], vertical_alignment="center")
-                a.markdown(f'<b>{rank}. {esc(post["title"])}</b><br><span class="mono">다양성 {score} · 시선 {len(post["comments"])}</span>',
+                a.markdown(f'<b>{rank}. {esc(post["title"])}</b><br><span class="meta">다양성 {score} · 시선 {len(post["comments"])}</span>',
                            unsafe_allow_html=True)
                 if b.button("보기", key=f"deb_{post['id']}", type="tertiary"):
                     go("DETAIL", post["id"])
                     st.rerun()
-                st.markdown(strip_html(core.post_view_distribution(post)) + '<div class="gap-s"></div>',
+                st.markdown(view_tiles(core.post_view_distribution(post), small=True) + '<div class="gap"></div>',
                             unsafe_allow_html=True)
-    left, right = st.columns([2, 3], gap="medium")
+
+    st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
+    left, right = st.columns([1, 1.5], gap="medium")
     with left:
-        with st.container(border=True, key="tile_me"):
-            st.markdown('<div class="h-m">나의 시선</div>', unsafe_allow_html=True)
+        with st.container(key="card_me"):
+            st.markdown('<div class="card-title">나의 시선</div><p class="meta">한 사람이 주로 쓰는 관점</p>',
+                        unsafe_allow_html=True)
             name = st.selectbox("사람 선택", core.all_people(posts))
             profile = core.person_profile(posts, name)
             if profile["top"]:
-                st.markdown(f'<p style="font-size:17px"><b>{esc(name)}</b> 님은 건축을 주로 {view_badge(profile["top"])} '
-                            f'(으)로 봅니다.</p><p class="meta">기록·시선 {profile["total"]}개 기준</p>',
+                st.markdown(f'<p style="font-size:16.5px"><b>{esc(name)}</b> 님은 건축을 주로 {view_badge(profile["top"])} '
+                            f' 관점으로 봅니다.</p><p class="meta">기록·시선 {profile["total"]}개 기준</p>',
                             unsafe_allow_html=True)
                 show_fig(charts.view_bars(profile["counts"], highlight=profile["top"]))
     with right:
-        with st.container(border=True, key="tile_words"):
-            st.markdown('<div class="h-m">한 단어로 본 건축</div><p class="meta">태그와 시선의 ‘한 단어’ · 클수록 자주 등장</p>',
-                        unsafe_allow_html=True)
+        with st.container(key="card_words"):
+            st.markdown('<div class="card-title">한 단어로 본 건축</div>'
+                        '<p class="meta">태그와 시선의 ‘한 단어’ · 클수록 자주 등장 (WordCloud)</p>', unsafe_allow_html=True)
             fig = charts.word_cloud(core.word_frequency(posts))
             if fig:
                 show_fig(fig)
@@ -743,20 +853,20 @@ def page_insight():
 # 5. 이용 가이드
 # ------------------------------------------------------------------
 def page_guide():
-    page_head("GUIDE", "이용 가이드", "처음 왔다면 이것만 읽어 주세요.")
+    page_head("이용 가이드", "처음 왔다면 이것만 읽어 주세요.")
     left, right = st.columns([1, 1], gap="large")
     with left:
-        steps = [("1", "기록하기", "왼쪽 메뉴 ‘건축 기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
+        steps = [("1", "기록하기", "위쪽 메뉴의 ‘기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
                  ("2", "시선 남기기", "다른 사람의 기록을 열고, 같은 건물이 나에게는 어떻게 보였는지 관점을 골라 남깁니다."),
                  ("3", "비교하기", "기록마다 시선 분포가 그려지고, ‘시선 분석’에서 전체 경향과 나의 시선을 볼 수 있어요.")]
         st.markdown("".join(f'<div class="step"><i>{n}</i><div><b>{t}</b><p>{d}</p></div></div>'
                             for n, t, d in steps), unsafe_allow_html=True)
     with right:
-        with st.container(border=True, key="tile_views"):
-            st.markdown('<div class="h-m">6가지 관점</div>', unsafe_allow_html=True)
-            st.markdown("".join(f'<div class="info-row"><span>{view_badge(v)}</span><span>{esc(d)}</span></div>'
-                                for v, d in core.VIEWS.items()), unsafe_allow_html=True)
-    st.markdown('<div class="gap-s"></div><div class="notice">모든 기록과 사진은 이 컴퓨터의 <b>data</b>, <b>images</b> 폴더에 '
+        with st.container(key="card_views6"):
+            st.markdown('<div class="card-title">6가지 관점</div><p class="meta">건축 비평에서 쓰는 기준</p>'
+                        + "".join(f'<div class="info-row"><span>{view_badge(v)}</span><span>{esc(d)}</span></div>'
+                                  for v, d in core.VIEWS.items()), unsafe_allow_html=True)
+    st.markdown('<div class="gap-m"></div><div class="notice">모든 기록과 사진은 이 컴퓨터의 <b>data</b>, <b>images</b> 폴더에 '
                 '저장됩니다. 프로그램을 껐다 켜도 그대로 남아 있어요.</div>', unsafe_allow_html=True)
 
 
