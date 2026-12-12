@@ -24,12 +24,12 @@ import archilog_core as core
 import archilog_charts as charts
 
 st.set_page_config(page_title="ARCHI.LOG", page_icon="▦", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")   # 컴퓨터: 메뉴 펼침 / 휴대폰: 접힘
 
 # ------------------------------------------------------------------
 # ★ 메뉴 맨 아래에 표시할 내 정보 — 이 한 줄만 바꾸면 됩니다
 # ------------------------------------------------------------------
-STUDENT_LABEL = "학번 ○○○○○○○○  ·  이름 ○○○"
+STUDENT_LABEL = "20221733  김대권"
 
 # ------------------------------------------------------------------
 # 디자인 토큰
@@ -85,7 +85,7 @@ def build_css():
 html, body, .stMarkdown, p, label, input, textarea, button, h1, h2, h3, h4 { font-family:var(--sans) !important; }
 header[data-testid="stHeader"] { background:transparent; }
 [data-testid="InputInstructions"] { display:none; }
-[data-testid="stMainBlockContainer"] { max-width:1200px; padding:28px 40px 80px 40px; }
+[data-testid="stMainBlockContainer"] { max-width:1200px; padding:84px 40px 80px 40px; }
 p, li { font-size:16px; }
 
 /* ===== 글자 ===== */
@@ -192,6 +192,7 @@ div[data-testid="stForm"] { border:none; padding:0; }
 /* ===== 왼쪽 휴대폰형 메뉴 ===== */
 section[data-testid="stSidebar"] { background:transparent; border:none; }
 section[data-testid="stSidebar"] > div { background:transparent; }
+section[data-testid="stSidebar"] > [data-testid="stSidebarContent"] { background:#FFFFFF !important; }
 [data-testid="stSidebarResizeHandle"] { display:none; }
 [data-testid="stSidebarContent"] { margin:14px; width:calc(100% - 28px) !important; padding:0 !important; height:calc(100vh - 28px); background:#fff;
   border-radius:22px; overflow:hidden auto; box-shadow:0 18px 50px rgba(0,0,0,.12); border:1px solid @LINE@;
@@ -201,14 +202,20 @@ section[data-testid="stSidebar"] > div { background:transparent; }
 [data-testid="stSidebarHeader"]::before { content:"▂▄▆█    ARCHI·LOG    ▮▮▮▯"; white-space:pre;
   font-family:var(--mono); font-size:12px; font-weight:500; color:#FFFFFF; letter-spacing:.04em; }
 [data-testid="stSidebarHeader"] [data-testid="stLogoSpacer"] { display:none; }
-[data-testid="stSidebarCollapseButton"] { display:flex !important; visibility:visible !important; opacity:1 !important; }
-[data-testid="stSidebarCollapseButton"] button { border-radius:8px; padding:2px; }
-[data-testid="stSidebarCollapseButton"] button:hover { background:rgba(255,255,255,.18); }
-[data-testid="stSidebarCollapseButton"] span { color:#FFFFFF !important; font-size:22px !important; }
-/* 메뉴를 접었을 때 다시 여는 버튼도 잘 보이게 */
-[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button {
-  background:@INK@ !important; border-radius:10px !important; }
-[data-testid="stExpandSidebarButton"] span, [data-testid="stSidebarCollapsedControl"] span { color:#FFFFFF !important; }
+/* ===== ☰ MENU 버튼: 누를 때마다 왼쪽 메뉴가 열리고 닫힘 =====
+   메뉴가 열려 있을 때는 '접기' 버튼, 닫혀 있을 때는 '펼치기' 버튼을 같은 자리·같은 모양으로 꾸민다 */
+[data-testid="stSidebarCollapseButton"] { display:flex !important; visibility:visible !important; opacity:1 !important;
+  position:fixed !important; top:16px; left:316px; z-index:1001; }
+[data-testid="stExpandSidebarButton"] { position:fixed !important; top:16px !important; left:18px !important; z-index:1001; }
+[data-testid="stSidebarCollapseButton"] button, button[data-testid="stExpandSidebarButton"] {
+  display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:44px !important;
+  min-width:124px; padding:0 22px !important; border-radius:999px !important; background:#E9E8E3 !important;
+  border:none !important; box-shadow:0 4px 14px rgba(0,0,0,.10); transition:background .15s ease; }
+[data-testid="stSidebarCollapseButton"] button:hover, button[data-testid="stExpandSidebarButton"]:hover { background:#DCDBD5 !important; }
+[data-testid="stSidebarCollapseButton"] button > span, button[data-testid="stExpandSidebarButton"] > span { display:none !important; }
+[data-testid="stSidebarCollapseButton"] button::after, button[data-testid="stExpandSidebarButton"]::after {
+  content:"☰  MENU"; white-space:pre; font-family:var(--mono); font-size:14px; font-weight:500; letter-spacing:.14em; color:@INK@; }
+@media (max-width: 640px) { [data-testid="stSidebarCollapseButton"] { left:auto; right:16px; } }
 [data-testid="stSidebarUserContent"] { padding:0 !important; counter-reset:menu; flex:1; display:flex; flex-direction:column; min-height:0; }
 [data-testid="stSidebarUserContent"] [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
 [data-testid="stSidebarUserContent"] > div { flex:1; display:flex; flex-direction:column; }
