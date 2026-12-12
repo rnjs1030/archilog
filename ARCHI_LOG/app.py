@@ -160,7 +160,7 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 
 /* ===== 지도 영역 ===== */
 .mapzone { position:relative; height:520px; margin-top:26px; }
-.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat; opacity:.92;
+.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat;
   -webkit-mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%);
           mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%); }
 /* 사진 핀: 작은 동그라미 (흰 테두리 + 그림자) */
@@ -184,11 +184,12 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .feature .price { font-size:15px; font-weight:700; color:@INK@; }
 .feature .price em { font-style:normal; font-size:12px; font-weight:600; color:#1F8460; margin-left:2px; }
 .feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; }
-/* 카드 아래 검은 동그라미 마커 (전체 기록 수) */
-.cluster { position:absolute; left:50%; top:calc(47% + 168px); transform:translateX(-50%); width:34px; height:34px; border-radius:50%;
-  background:@INK@; color:#fff; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
-  box-shadow:0 0 0 4px rgba(255,255,255,.9), 0 6px 14px rgba(0,0,0,.25); z-index:2; }
-.cluster::before { content:""; position:absolute; bottom:100%; left:50%; width:2px; height:10px; margin-left:-1px; background:@INK@; }
+/* 카드 아래 위치 핀 (카드가 이 지점에서 튀어나온 말풍선처럼) */
+.cluster { position:absolute; left:50%; top:calc(47% + 160px); transform:translateX(-50%); width:22px; height:30px; z-index:2;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.cluster svg { width:22px; height:30px; display:block; }
+.cluster::after { content:""; position:absolute; left:50%; bottom:-4px; width:14px; height:5px; margin-left:-7px; border-radius:50%;
+  background:rgba(0,0,0,.18); filter:blur(1.5px); }
 @media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
 @media (max-width: 700px) { .mapzone { height:460px; } .pin { width:32px; height:32px; margin:-16px 0 0 -16px; } }
 
@@ -438,7 +439,7 @@ def map_data_uri(width=1800, height=840, seed=11):
     rnd = random.Random(seed)
     S = 2
     W, H = width * S, height * S
-    img = Image.new("RGB", (W, H), "#F7F7F6")
+    img = Image.new("RGB", (W, H), "#E8E4DF")                    # 바닥 (따뜻한 회백색)
     d = ImageDraw.Draw(img)
     u = 15 * S
     c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
@@ -454,7 +455,7 @@ def map_data_uri(width=1800, height=840, seed=11):
             x0, y0 = bi * (BLOCK + STREET), bj * (BLOCK + STREET)
             # 보도 (블록 바닥) + 경계선
             d.polygon([P(x0 - .6, y0 - .6), P(x0 + BLOCK + .6, y0 - .6), P(x0 + BLOCK + .6, y0 + BLOCK + .6), P(x0 - .6, y0 + BLOCK + .6)],
-                      fill="#FBFBFA", outline="#E7E7E4", width=S)
+                      fill="#EEEAE5")                                             # 보도
             # 가로수 (블록 바깥쪽 두 변)
             for t in range(1, BLOCK, 3):
                 if rnd.random() < .7: items.append(("tree", x0 + t, y0 + BLOCK + 1.6, rnd.uniform(.75, 1.0)))
@@ -486,9 +487,9 @@ def map_data_uri(width=1800, height=840, seed=11):
         cx, cy = x0 + BLOCK / 2, y0 + BLOCK / 2
         for r in (2.2, 4.6):
             pts = [P(cx + r * math.cos(t / 40 * 2 * math.pi), cy + r * math.sin(t / 40 * 2 * math.pi)) for t in range(41)]
-            d.line(pts, fill="#E3E3E0", width=S)
-        d.line([P(x0, cy), P(x0 + BLOCK, cy)], fill="#E3E3E0", width=S)
-        d.line([P(cx, y0), P(cx, y0 + BLOCK)], fill="#E3E3E0", width=S)
+            d.line(pts, fill="#DCD8D2", width=S)
+        d.line([P(x0, cy), P(x0 + BLOCK, cy)], fill="#DCD8D2", width=S)
+        d.line([P(cx, y0), P(cx, y0 + BLOCK)], fill="#DCD8D2", width=S)
 
     # 그림자 (건물 + 나무) — 바닥에 칠하고 흐리게
     def hull(points):
@@ -515,12 +516,11 @@ def map_data_uri(width=1800, height=840, seed=11):
             cx, cy = P(x + 1.4 * SX, y + 1.4 * SY)
             sd.ellipse([cx - r * u * .9, cy - r * u * .5, cx + r * u * .9, cy + r * u * .5], fill=130)
     shade = shade.filter(ImageFilter.GaussianBlur(5 * S))
-    img.paste(Image.new("RGB", (W, H), "#C3C3BF"), (0, 0), shade)
+    img.paste(Image.new("RGB", (W, H), "#A9ABB1"), (0, 0), shade)       # 그림자 (푸른 회색)
     d = ImageDraw.Draw(img)
 
-    line = "#D3D3D0"
-    def quad(a, b, c, e, fill):
-        d.polygon([a, b, c, e], fill=fill, outline=line, width=S)
+    def quad(a, b, c, e, fill):                        # 외곽선 없이 면의 명암만으로
+        d.polygon([a, b, c, e], fill=fill)
 
     def windows(x, y, w, dp, z0, z1, face):
         floors = int((z1 - z0) / 0.9)
@@ -531,12 +531,12 @@ def map_data_uri(width=1800, height=840, seed=11):
                 n = int(w / .8)
                 for i in range(n):
                     xa = x + (w - n * .8) / 2 + i * .8 + .2
-                    d.polygon([P(xa, y + dp, za), P(xa + .4, y + dp, za), P(xa + .4, y + dp, zb), P(xa, y + dp, zb)], fill="#E4E4E1")
+                    d.polygon([P(xa, y + dp, za), P(xa + .4, y + dp, za), P(xa + .4, y + dp, zb), P(xa, y + dp, zb)], fill="#D7D2CC")
             else:                 # +x 면, y 방향으로 배열
                 n = int(dp / .8)
                 for i in range(n):
                     ya = y + (dp - n * .8) / 2 + i * .8 + .2
-                    d.polygon([P(x + w, ya, za), P(x + w, ya + .4, za), P(x + w, ya + .4, zb), P(x + w, ya, zb)], fill="#D5D5D1")
+                    d.polygon([P(x + w, ya, za), P(x + w, ya + .4, za), P(x + w, ya + .4, zb), P(x + w, ya, zb)], fill="#A6A9B0")
 
     def key(it):
         if it[0] == "box":
@@ -547,21 +547,22 @@ def map_data_uri(width=1800, height=840, seed=11):
         if it[0] == "tree":
             _, x, y, r = it
             cx, cy = P(x, y, 0)
-            d.line([(cx, cy), (cx, cy - .9 * u)], fill="#CFCFCB", width=S)
+            d.line([(cx, cy), (cx, cy - .9 * u)], fill="#B9B6B2", width=S)
             top = cy - (0.9 + r) * u
-            d.ellipse([cx - r * u, top - r * u * .9, cx + r * u, top + r * u * .9], fill="#FDFDFC", outline="#D9D9D5", width=S)
-            d.ellipse([cx, top - r * u * .2, cx + r * u * .8, top + r * u * .8], fill="#F1F1EF")
+            d.ellipse([cx - r * u, top - r * u * .9, cx + r * u, top + r * u * .9], fill="#C8C9CD")          # 나무 그늘 쪽
+            d.ellipse([cx - r * u * .95, top - r * u * .88, cx + r * u * .45, top + r * u * .45], fill="#F1EEEA")  # 빛 받는 쪽
+            d.ellipse([cx - r * u * .55, top - r * u * .3, cx + r * u * .2, top + r * u * .55], fill="#E2DFDA")   # 부드러운 중간톤
             continue
         _, x, y, w, dp, z0, z1 = it
-        quad(P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1), "#E9E9E6")   # 오른쪽 면 (그늘)
+        quad(P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1), "#B4B6BC")   # 오른쪽 면 (그늘, 푸른 회색)
         windows(x, y, w, dp, z0, z1, "R")
-        quad(P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1), "#F4F4F2")  # 왼쪽 면
+        quad(P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1), "#E6E2DD")  # 왼쪽 면 (햇빛)
         windows(x, y, w, dp, z0, z1, "L")
-        quad(P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1), "#FFFFFF")           # 지붕
+        quad(P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1), "#F4F1ED")           # 지붕
         if w > 2 and dp > 2:                                                                             # 파라펫 선
             i = .35
             d.polygon([P(x + i, y + i, z1), P(x + w - i, y + i, z1), P(x + w - i, y + dp - i, z1), P(x + i, y + dp - i, z1)],
-                      outline="#E6E6E3", width=S)
+                      outline="#E3DFD9", width=S)
     img = img.resize((width, height), Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
@@ -774,7 +775,7 @@ def page_feed():
                    f'<div class="sep"></div>'
                    f'<div class="row"><span class="price">{div_score}<em>/100 다양성</em></span>'
                    f'<span class="go">열어보기</span></div></a>'
-                   f'<div class="cluster" title="기록한 건물 수">{len(posts)}</div>')
+                   f'<div class="cluster" title="최신 기록 위치"><svg viewBox="0 0 22 30"><path d="M11 29s9-9.6 9-17A9 9 0 0 0 2 12c0 7.4 9 17 9 17z" fill="#111"/><circle cx="11" cy="11.5" r="3.6" fill="#fff"/></svg></div>')
         st.markdown(f'<div class="mapzone" style="--map:url(\'{map_data_uri()}\')">{pins}{feature}</div>',
                     unsafe_allow_html=True)
 
