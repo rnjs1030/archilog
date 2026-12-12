@@ -78,7 +78,7 @@ PATTERNS = [
 ]
 
 # 지도 위 핀 위치 (가로 %, 세로 %) — 가운데 카드를 피해서 배치
-PIN_SPOTS = [(9, 30), (22, 62), (31, 18), (17, 84), (72, 22), (86, 48), (78, 78), (64, 88), (92, 14), (6, 58)]
+PIN_SPOTS = [(9, 32), (84, 58), (28, 20), (71, 26), (19, 66), (92, 22), (34, 86), (66, 86), (10, 88), (90, 86)]
 
 LIGHT_VIEWS = ("빛", "감정")
 
@@ -159,24 +159,38 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .st-key-searchgo .stButton button [data-testid="stIconMaterial"] { color:#fff !important; font-size:22px !important; margin:0 !important; }
 
 /* ===== 지도 영역 ===== */
-.mapzone { position:relative; height:560px; margin-top:26px; }
-.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat;
+.mapzone { position:relative; height:520px; margin-top:26px; }
+.mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat; opacity:.92;
   -webkit-mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%);
           mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%); }
-.pin { position:absolute; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; border:3px solid #fff;
-  box-shadow:0 6px 18px rgba(0,0,0,.22); background-size:cover !important; background-position:center !important;
-  transition:box-shadow .2s, border-color .2s; }
-.pin:hover { box-shadow:0 0 0 4px rgba(17,17,17,.85), 0 8px 22px rgba(0,0,0,.25); }
-.feature { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:300px; background:#fff; border-radius:20px;
-  padding:12px; box-shadow:0 20px 50px rgba(0,0,0,.18); text-decoration:none !important; color:@INK@ !important; }
-.feature .img { height:170px; border-radius:14px; background-size:cover !important; background-position:center !important; position:relative; }
-.feature .img em { position:absolute; top:10px; right:10px; font-style:normal; font-size:11px; font-weight:700; background:#fff;
-  padding:3px 9px; border-radius:999px; color:@INK@; }
-.feature b { display:block; font-size:16px; margin:12px 4px 2px 4px; }
-.feature .row { display:flex; justify-content:space-between; align-items:center; margin:10px 4px 2px 4px; font-size:13px; color:@SUB@; }
-.feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600; }
+/* 사진 핀: 작은 동그라미 (흰 테두리 + 그림자) */
+.pin { position:absolute; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:2.5px solid #fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.22); background-size:cover !important; background-position:center !important;
+  transition:box-shadow .2s; z-index:1; }
+.pin:hover { box-shadow:0 0 0 3px rgba(17,17,17,.85), 0 6px 16px rgba(0,0,0,.25); }
+/* 가운데 카드 (마커에서 튀어나온 말풍선처럼) */
+.feature { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width:270px; background:#fff; border-radius:16px;
+  padding:10px 10px 12px 10px; box-shadow:0 18px 44px rgba(0,0,0,.16); text-decoration:none !important; color:@INK@ !important; z-index:3; }
+.feature .img { height:150px; border-radius:11px; background-size:cover !important; background-position:center !important; position:relative; }
+.feature .img em { position:absolute; top:8px; right:8px; font-style:normal; font-size:10.5px; font-weight:600; background:#fff;
+  padding:2px 9px; border-radius:999px; color:@INK@; }
+.feature b { display:block; font-size:15px; font-weight:700; margin:11px 2px 3px 2px; letter-spacing:-0.01em; }
+.feature .loc, .feature .facts span { display:flex; align-items:center; gap:4px; font-size:12px; color:@SUB@; }
+.feature .loc { margin:0 2px; }
+.feature svg { width:13px; height:13px; flex:0 0 13px; stroke:@SUB@; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.feature .facts { display:flex; gap:12px; margin:9px 2px 0 2px; }
+.feature .sep { height:1px; background:@LINE@; margin:11px 2px 10px 2px; }
+.feature .row { display:flex; justify-content:space-between; align-items:center; margin:0 2px; }
+.feature .price { font-size:15px; font-weight:700; color:@INK@; }
+.feature .price em { font-style:normal; font-size:12px; font-weight:600; color:#1F8460; margin-left:2px; }
+.feature .go { background:@INK@; color:#fff; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; }
+/* 카드 아래 검은 동그라미 마커 (전체 기록 수) */
+.cluster { position:absolute; left:50%; top:calc(47% + 168px); transform:translateX(-50%); width:34px; height:34px; border-radius:50%;
+  background:@INK@; color:#fff; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 4px rgba(255,255,255,.9), 0 6px 14px rgba(0,0,0,.25); z-index:2; }
+.cluster::before { content:""; position:absolute; bottom:100%; left:50%; width:2px; height:10px; margin-left:-1px; background:@INK@; }
 @media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
-@media (max-width: 700px) { .mapzone { height:440px; } .pin { width:44px; height:44px; margin:-22px 0 0 -22px; } }
+@media (max-width: 700px) { .mapzone { height:460px; } .pin { width:32px; height:32px; margin:-16px 0 0 -16px; } }
 
 /* ===== 숫자 줄 ===== */
 .stats-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px 24px;
@@ -412,86 +426,142 @@ def show_fig(fig):
 
 
 @st.cache_data(show_spinner=False)
-def map_data_uri(width=1800, height=840, seed=7):
-    """[PIL] 흰 매스 모형으로 된 도시를 비스듬히(아이소메트릭) 내려다본 지도 이미지를 직접 그린다.
-    - 블록을 나눠 높이가 다른 상자(건물)를 놓고, 일부는 위에 작은 상자를 얹어 계단식으로
-    - 지붕은 흰색, 옆면은 옅은 회색 두 단계, 가는 회색 외곽선 → '살짝' 보이게
+def map_data_uri(width=1800, height=840, seed=11):
+    """[PIL] 흰 건축 모형처럼 보이는 도시를 비스듬히(아이소메트릭) 내려다본 지도 이미지를 직접 그린다.
+    - 판상·타워(셋백)·ㄷ자·중정형 건물, 층마다 창문 격자, 옥상 테두리
+    - 길가의 흰 가로수, 곡선 산책로가 있는 광장
+    - 건물과 나무가 바닥에 드리우는 부드러운 그림자
     - 두 배 크기로 그린 뒤 줄여서 선을 부드럽게"""
     import math
     import random
-    from PIL import ImageDraw
+    from PIL import ImageDraw, ImageFilter
     rnd = random.Random(seed)
     S = 2
     W, H = width * S, height * S
-    img = Image.new("RGB", (W, H), "#F8F8F8")
+    img = Image.new("RGB", (W, H), "#F7F7F6")
     d = ImageDraw.Draw(img)
-    u = 11 * S                                       # 1칸 = u 픽셀
+    u = 15 * S
     c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
-    ox, oy = W / 2, -H * 0.55
+    ox, oy = W * 0.5, -H * 0.62
 
-    def P(x, y, z=0):                                # 3D 좌표 → 화면 좌표 (아이소메트릭)
+    def P(x, y, z=0):
         return ((x - y) * c30 * u + ox, (x + y) * s30 * u - z * u + oy)
 
-    BLOCK, STREET = 12, 3
-    boxes = []
-    for bi in range(-2, 12):
-        for bj in range(-2, 12):
+    BLOCK, STREET = 13, 4
+    items, plazas = [], []
+    for bi in range(-3, 10):
+        for bj in range(-3, 10):
             x0, y0 = bi * (BLOCK + STREET), bj * (BLOCK + STREET)
-            d.polygon([P(x0, y0), P(x0 + BLOCK, y0), P(x0 + BLOCK, y0 + BLOCK), P(x0, y0 + BLOCK)], fill="#F1F1F1")
-            if rnd.random() < 0.08:                  # 가끔 빈 광장
+            # 보도 (블록 바닥) + 경계선
+            d.polygon([P(x0 - .6, y0 - .6), P(x0 + BLOCK + .6, y0 - .6), P(x0 + BLOCK + .6, y0 + BLOCK + .6), P(x0 - .6, y0 + BLOCK + .6)],
+                      fill="#FBFBFA", outline="#E7E7E4", width=S)
+            # 가로수 (블록 바깥쪽 두 변)
+            for t in range(1, BLOCK, 3):
+                if rnd.random() < .7: items.append(("tree", x0 + t, y0 + BLOCK + 1.6, rnd.uniform(.75, 1.0)))
+                if rnd.random() < .7: items.append(("tree", x0 + BLOCK + 1.6, y0 + t, rnd.uniform(.75, 1.0)))
+            if rnd.random() < .1:                     # 광장
+                plazas.append((x0, y0))
+                for _ in range(5):
+                    items.append(("tree", x0 + rnd.uniform(1.5, BLOCK - 1.5), y0 + rnd.uniform(1.5, BLOCK - 1.5), rnd.uniform(.8, 1.15)))
                 continue
-            cuts = sorted(rnd.sample(range(3, BLOCK - 2), rnd.choice([1, 2])))
-            xs = [0] + cuts + [BLOCK]
-            for k in range(len(xs) - 1):
-                a, b = xs[k], xs[k + 1]
-                parts = [(0, BLOCK)] if rnd.random() < 0.5 else [(0, 6), (6, BLOCK)]
-                for (c, e) in parts:
-                    bx, by = x0 + a + 0.5, y0 + c + 0.5
-                    bw, bd = (b - a) - 1, (e - c) - 1
-                    h = rnd.choice([2, 2.5, 3, 3.5, 4, 5, 6]) if rnd.random() > 0.1 else rnd.choice([9, 11, 14])
-                    boxes.append((bx, by, bw, bd, 0, h))
-                    if rnd.random() < 0.35 and bw > 3 and bd > 3:
-                        boxes.append((bx + 0.8, by + 0.8, bw * 0.55, bd * 0.6, h, h + rnd.choice([1.5, 2, 3])))
-    boxes.sort(key=lambda bx: (bx[0] + bx[2] / 2 + bx[1] + bx[3] / 2, bx[4]))   # 먼 것부터 그리기
+            if rnd.random() < .5:                     # ㄷ자 / 중정형
+                h = rnd.choice([3, 4, 5])
+                items.append(("box", x0, y0, BLOCK, 3.6, 0, h))
+                items.append(("box", x0, y0 + 3.6, 3.6, BLOCK - 3.6, 0, h))
+                items.append(("box", x0 + 3.6, y0 + BLOCK - 3.6, BLOCK - 3.6, 3.6, 0, h + rnd.choice([0, 1])))
+                if rnd.random() < .5:
+                    items.append(("box", x0 + BLOCK - 3.6, y0 + 3.6, 3.6, BLOCK - 7.2, 0, h))
+            else:                                     # 판상 + 타워
+                cut = rnd.randint(5, 8)
+                h1 = rnd.choice([3, 4, 5, 6])
+                items.append(("box", x0, y0, cut, BLOCK, 0, h1))
+                w2 = BLOCK - cut - .8
+                h2 = rnd.choice([5, 7, 9, 12, 16]) if rnd.random() < .6 else rnd.choice([3, 4])
+                items.append(("box", x0 + cut + .8, y0 + 1, w2, BLOCK - 2, 0, h2))
+                if h2 > 8:                            # 타워 위 셋백
+                    items.append(("box", x0 + cut + 1.8, y0 + 2.2, w2 - 2, BLOCK - 4.4, h2, h2 + 1.2))
 
-    # 그림자: 건물 바닥 네 모서리 + 높이만큼 밀린 네 모서리를 감싸는 다각형을 바닥에 칠하고 흐리게
-    from PIL import ImageFilter
+    # 광장 곡선 산책로
+    for (x0, y0) in plazas:
+        cx, cy = x0 + BLOCK / 2, y0 + BLOCK / 2
+        for r in (2.2, 4.6):
+            pts = [P(cx + r * math.cos(t / 40 * 2 * math.pi), cy + r * math.sin(t / 40 * 2 * math.pi)) for t in range(41)]
+            d.line(pts, fill="#E3E3E0", width=S)
+        d.line([P(x0, cy), P(x0 + BLOCK, cy)], fill="#E3E3E0", width=S)
+        d.line([P(cx, y0), P(cx, y0 + BLOCK)], fill="#E3E3E0", width=S)
 
-    def hull(points):                                  # 볼록 껍질 (그림자 모양)
+    # 그림자 (건물 + 나무) — 바닥에 칠하고 흐리게
+    def hull(points):
         pts = sorted(set(points))
-        def cross(o, a, b):
-            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-        lower, upper = [], []
-        for pt in pts:
-            while len(lower) >= 2 and cross(lower[-2], lower[-1], pt) <= 0:
-                lower.pop()
-            lower.append(pt)
-        for pt in reversed(pts):
-            while len(upper) >= 2 and cross(upper[-2], upper[-1], pt) <= 0:
-                upper.pop()
-            upper.append(pt)
-        return lower[:-1] + upper[:-1]
-
+        def cr(o, a, b): return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+        lo, up = [], []
+        for p in pts:
+            while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0: lo.pop()
+            lo.append(p)
+        for p in reversed(pts):
+            while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0: up.pop()
+            up.append(p)
+        return lo[:-1] + up[:-1]
     shade = Image.new("L", (W, H), 0)
     sd = ImageDraw.Draw(shade)
-    SX, SY = 0.95, 0.35                                # 빛 방향 → 그림자가 오른쪽 아래로
-    for (x, y, w, dp, z0, z1) in boxes:
-        if z0 > 0:
-            continue
-        foot = [(x, y), (x + w, y), (x + w, y + dp), (x, y + dp)]
-        moved = [(fx + z1 * SX, fy + z1 * SY) for fx, fy in foot]
-        sd.polygon(hull([P(fx, fy) for fx, fy in foot + moved]), fill=95)
-    shade = shade.filter(ImageFilter.GaussianBlur(9 * S))
-    img.paste(Image.new("RGB", (W, H), "#C4C4C4"), (0, 0), shade)
+    SX, SY = 0.85, 0.30
+    for it in items:
+        if it[0] == "box" and it[5] == 0:
+            _, x, y, w, dp, z0, z1 = it
+            foot = [(x, y), (x + w, y), (x + w, y + dp), (x, y + dp)]
+            sd.polygon(hull([P(a, b) for a, b in foot + [(a + z1 * SX, b + z1 * SY) for a, b in foot]]), fill=175)
+        elif it[0] == "tree":
+            _, x, y, r = it
+            cx, cy = P(x + 1.4 * SX, y + 1.4 * SY)
+            sd.ellipse([cx - r * u * .9, cy - r * u * .5, cx + r * u * .9, cy + r * u * .5], fill=130)
+    shade = shade.filter(ImageFilter.GaussianBlur(5 * S))
+    img.paste(Image.new("RGB", (W, H), "#C3C3BF"), (0, 0), shade)
     d = ImageDraw.Draw(img)
-    line = "#C8C8C8"
-    for (x, y, w, dp, z0, z1) in boxes:
-        d.polygon([P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1)],
-                  fill="#E2E2E2", outline=line, width=S)                        # 오른쪽 면 (그늘)
-        d.polygon([P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1)],
-                  fill="#F0F0F0", outline=line, width=S)                        # 왼쪽 면
-        d.polygon([P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1)],
-                  fill="#FFFFFF", outline=line, width=S)                        # 지붕
+
+    line = "#D3D3D0"
+    def quad(a, b, c, e, fill):
+        d.polygon([a, b, c, e], fill=fill, outline=line, width=S)
+
+    def windows(x, y, w, dp, z0, z1, face):
+        floors = int((z1 - z0) / 0.9)
+        if floors < 2: return
+        for f in range(floors):
+            za, zb = z0 + f * .9 + .28, z0 + f * .9 + .7
+            if face == "L":       # +y 면, x 방향으로 배열
+                n = int(w / .8)
+                for i in range(n):
+                    xa = x + (w - n * .8) / 2 + i * .8 + .2
+                    d.polygon([P(xa, y + dp, za), P(xa + .4, y + dp, za), P(xa + .4, y + dp, zb), P(xa, y + dp, zb)], fill="#E4E4E1")
+            else:                 # +x 면, y 방향으로 배열
+                n = int(dp / .8)
+                for i in range(n):
+                    ya = y + (dp - n * .8) / 2 + i * .8 + .2
+                    d.polygon([P(x + w, ya, za), P(x + w, ya + .4, za), P(x + w, ya + .4, zb), P(x + w, ya, zb)], fill="#D5D5D1")
+
+    def key(it):
+        if it[0] == "box":
+            _, x, y, w, dp, z0, z1 = it
+            return (x + w / 2 + y + dp / 2, z0)
+        return (it[1] + it[2] + .5, 0)
+    for it in sorted(items, key=key):
+        if it[0] == "tree":
+            _, x, y, r = it
+            cx, cy = P(x, y, 0)
+            d.line([(cx, cy), (cx, cy - .9 * u)], fill="#CFCFCB", width=S)
+            top = cy - (0.9 + r) * u
+            d.ellipse([cx - r * u, top - r * u * .9, cx + r * u, top + r * u * .9], fill="#FDFDFC", outline="#D9D9D5", width=S)
+            d.ellipse([cx, top - r * u * .2, cx + r * u * .8, top + r * u * .8], fill="#F1F1EF")
+            continue
+        _, x, y, w, dp, z0, z1 = it
+        quad(P(x + w, y, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x + w, y, z1), "#E9E9E6")   # 오른쪽 면 (그늘)
+        windows(x, y, w, dp, z0, z1, "R")
+        quad(P(x, y + dp, z0), P(x + w, y + dp, z0), P(x + w, y + dp, z1), P(x, y + dp, z1), "#F4F4F2")  # 왼쪽 면
+        windows(x, y, w, dp, z0, z1, "L")
+        quad(P(x, y, z1), P(x + w, y, z1), P(x + w, y + dp, z1), P(x, y + dp, z1), "#FFFFFF")           # 지붕
+        if w > 2 and dp > 2:                                                                             # 파라펫 선
+            i = .35
+            d.polygon([P(x + i, y + i, z1), P(x + w - i, y + i, z1), P(x + w - i, y + dp - i, z1), P(x + i, y + dp - i, z1)],
+                      outline="#E6E6E3", width=S)
     img = img.resize((width, height), Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
@@ -690,12 +760,21 @@ def page_feed():
             pins += (f'<a class="pin" href="?post={p["id"]}" target="_self" title="{esc(p["title"])}" '
                      f'style="left:{x}%;top:{y}%;background:{background_of(p, 1, 160)}"></a>')
         div_score = core.diversity_score(core.post_view_distribution(latest))
+        ICON_PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+        ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+        ICON_SPARK = '<svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>'
+        place = " · ".join(x for x in [latest["building"], latest["location"]] if x) or latest["category"]
         feature = (f'<a class="feature" href="?post={latest["id"]}" target="_self">'
-                   f'<div class="img" style="background:{background_of(latest, 16 / 10, 700)}"><em>NEW</em></div>'
+                   f'<div class="img" style="background:{background_of(latest, 16 / 10, 700)}"><em>New</em></div>'
                    f'<b>{esc(latest["title"])}</b>'
-                   f'<div class="meta" style="margin:0 4px">{esc(" · ".join(x for x in [latest["building"], latest["location"]] if x) or latest["category"])}</div>'
-                   f'<div class="row"><span>{view_badge(latest["my_view"])} &nbsp;시선 {len(latest["comments"])} · 다양성 {div_score}</span>'
-                   f'<span class="go">열어보기</span></div></a>')
+                   f'<div class="loc">{ICON_PIN}{esc(place)}</div>'
+                   f'<div class="facts"><span>{ICON_EYE}시선 {len(latest["comments"])}개</span>'
+                   f'<span>{ICON_SPARK}다양성 {div_score}</span>'
+                   f'<span><i style="width:8px;height:8px;border-radius:50%;display:inline-block;background:{charts.VIEW_COLORS[latest["my_view"]]}"></i>{esc(latest["my_view"])}</span></div>'
+                   f'<div class="sep"></div>'
+                   f'<div class="row"><span class="price">{div_score}<em>/100 다양성</em></span>'
+                   f'<span class="go">열어보기</span></div></a>'
+                   f'<div class="cluster" title="기록한 건물 수">{len(posts)}</div>')
         st.markdown(f'<div class="mapzone" style="--map:url(\'{map_data_uri()}\')">{pins}{feature}</div>',
                     unsafe_allow_html=True)
 
