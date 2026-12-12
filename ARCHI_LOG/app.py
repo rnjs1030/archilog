@@ -204,6 +204,10 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .stack div { position:absolute; width:150px; height:105px; border-radius:14px; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.18);
   background-size:cover !important; background-position:center !important; }
 
+/* 시선 분석: 같은 줄의 두 카드는 높이를 맞춘다 */
+.st-key-card_all, .st-key-card_debate { min-height:500px; }
+.st-key-card_me, .st-key-card_words { min-height:540px; }
+
 /* 시선이 가장 갈린 건물 — 순위 목록 (줄 전체를 누르면 그 기록으로) */
 .rank { display:block; padding:16px 14px; margin:0 -14px; border-radius:16px; text-decoration:none !important; color:@INK@ !important;
   transition:background .15s; }
@@ -773,7 +777,7 @@ def page_detail():
     with left:
         found = [core.image_path(n) for n in post["images"] if core.image_path(n)]
         if found:
-            st.image(upright(found[0]), width="stretch")
+            st.image(thumbnail(found[0], 16 / 10, 1600), width="stretch")   # 가로 비율로 맞춰 자름
             if len(found) > 1:
                 thumbs = st.columns(min(len(found) - 1, 4))
                 for col, path in zip(thumbs, found[1:5]):
@@ -949,7 +953,7 @@ def page_insight():
                 f'<div><b>{stats["architects"]}</b><span>기록된<br>건축가</span></div></div><div class="gap-m"></div>',
                 unsafe_allow_html=True)
 
-    left, right = st.columns([1.5, 1], gap="medium")
+    left, right = st.columns(2, gap="medium")
     with left:
         with st.container(key="card_all"):
             st.markdown('<div class="card-title">모두의 시선</div><p class="meta">작성자 관점 + 모든 시선 (Matplotlib)</p>',
@@ -978,7 +982,7 @@ def page_insight():
             st.markdown(f'<div class="ranklist">{rows}</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
-    left, right = st.columns([1, 1.5], gap="medium")
+    left, right = st.columns(2, gap="medium")
     with left:
         with st.container(key="card_me"):
             st.markdown('<div class="card-title">나의 시선</div><p class="meta">한 사람이 주로 쓰는 관점</p>',
@@ -1004,7 +1008,7 @@ def page_insight():
 # ------------------------------------------------------------------
 def page_guide():
     page_head("이용 가이드", "처음 왔다면 이것만 읽어 주세요.")
-    left, right = st.columns([1, 1], gap="large")
+    left, right = st.columns([1, 1], gap="large", vertical_alignment="center")
     with left:
         steps = [("1", "기록하기", "왼쪽 위 ☰ MENU를 눌러 ‘기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
                  ("2", "시선 남기기", "다른 사람의 기록을 열고, 같은 건물이 나에게는 어떻게 보였는지 관점을 골라 남깁니다."),
