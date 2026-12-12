@@ -25,7 +25,21 @@ from PIL import Image, ImageOps
 import archilog_core as core
 import archilog_charts as charts
 
-st.set_page_config(page_title="ARCHI.LOG", page_icon="▦", layout="wide",
+def make_favicon(size=128):
+    """[PIL] 브라우저 탭 아이콘: 검은 둥근 사각형 안에 높이가 다른 흰 건물 두 동"""
+    from PIL import ImageDraw
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=size * 0.24, fill="#111111")
+    u = size / 32
+    d.rectangle([8 * u, 8 * u, 15 * u, 24 * u], fill="#FFFFFF")      # 높은 건물
+    d.rectangle([17 * u, 14 * u, 24 * u, 24 * u], fill="#FFFFFF")    # 낮은 건물
+    for y in (11, 14, 17):                                             # 창문
+        d.rectangle([10 * u, y * u, 13 * u, (y + 1) * u], fill="#111111")
+    return img
+
+
+st.set_page_config(page_title="ARCHI.LOG", page_icon=make_favicon(), layout="wide",
                    initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------
@@ -204,9 +218,27 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .stack div { position:absolute; width:150px; height:105px; border-radius:14px; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.18);
   background-size:cover !important; background-position:center !important; }
 
+/* 시선 분석 요약 칸 */
+.mini-stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:6px; }
+.mini-stats > div { background:@SOFT@; border-radius:14px; padding:14px 14px 12px 14px; display:flex; flex-direction:column; gap:6px; }
+.mini-stats small { font-size:12.5px; color:@SUB@; }
+.mini-stats b { font-weight:600; display:flex; flex-wrap:wrap; gap:4px; align-items:center; min-height:26px; }
+.mini-stats b .view { background:#fff; }
+.mini-stats b.num { font-size:24px; letter-spacing:-0.02em; }
+.mini-stats em { font-style:normal; font-size:12.5px; color:@SUB@; }
+.top-words { margin-top:6px; background:@SOFT@; border-radius:14px; padding:14px 16px; }
+.top-words small { display:block; font-size:12.5px; color:@SUB@; margin-bottom:8px; }
+.tw { display:flex; align-items:center; gap:12px; padding:5px 0; font-size:14.5px; }
+.tw .r { flex:0 0 20px; height:20px; border-radius:6px; background:@INK@; color:#fff; font-size:11.5px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; }
+.tw .w { flex:0 0 96px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tw .bar { flex:1; height:8px; border-radius:999px; background:#E6E6E3; overflow:hidden; }
+.tw .bar i { display:block; height:100%; border-radius:999px; background:@INK@; }
+.tw .c { flex:0 0 24px; text-align:right; color:@SUB@; font-size:13px; }
+
 /* 시선 분석: 같은 줄의 두 카드는 높이를 맞춘다 */
 .st-key-card_all, .st-key-card_debate { min-height:500px; }
-.st-key-card_me, .st-key-card_words { min-height:540px; }
+.st-key-card_me, .st-key-card_words { min-height:580px; }
 
 /* 시선이 가장 갈린 건물 — 순위 목록 (줄 전체를 누르면 그 기록으로) */
 .rank { display:block; padding:16px 14px; margin:0 -14px; border-radius:16px; text-decoration:none !important; color:@INK@ !important;
@@ -958,7 +990,17 @@ def page_insight():
         with st.container(key="card_all"):
             st.markdown('<div class="card-title">모두의 시선</div><p class="meta">작성자 관점 + 모든 시선 (Matplotlib)</p>',
                         unsafe_allow_html=True)
-            show_fig(charts.view_bars(core.overall_view_distribution(posts)))
+            all_counts = core.overall_view_distribution(posts)
+            show_fig(charts.view_bars(all_counts))
+            most = max(all_counts.values())
+            least = min(all_counts.values())
+            top_v = [v for v in core.VIEW_NAMES if all_counts[v] == most]
+            low_v = [v for v in core.VIEW_NAMES if all_counts[v] == least]
+            st.markdown('<div class="mini-stats">'
+                        f'<div><small>가장 많이 본 관점</small><b>{" · ".join(view_badge(v) for v in top_v)}</b><em>{most}번</em></div>'
+                        f'<div><small>가장 적게 본 관점</small><b>{" · ".join(view_badge(v) for v in low_v)}</b><em>{least}번</em></div>'
+                        f'<div><small>관점 선택 수</small><b class="num">{sum(all_counts.values())}</b><em>작성자 + 시선</em></div>'
+                        '</div>', unsafe_allow_html=True)
     with right:
         with st.container(key="card_debate"):
             st.markdown('<div class="card-title">시선이 가장 갈린 건물</div><p class="meta">시선 다양성 점수 순</p>',
@@ -993,14 +1035,22 @@ def page_insight():
                 st.markdown(f'<p style="font-size:16.5px"><b>{esc(name)}</b> 님은 건축을 주로 {view_badge(profile["top"])} '
                             f' 관점으로 봅니다.</p><p class="meta">기록·시선 {profile["total"]}개 기준</p>',
                             unsafe_allow_html=True)
-                show_fig(charts.view_bars(profile["counts"], highlight=profile["top"]))
+                show_fig(charts.view_bars(profile["counts"], highlight=profile["top"], size=(7, 4.1)))
     with right:
         with st.container(key="card_words"):
             st.markdown('<div class="card-title">한 단어로 본 건축</div>'
                         '<p class="meta">태그와 시선의 ‘한 단어’ · 클수록 자주 등장 (WordCloud)</p>', unsafe_allow_html=True)
-            fig = charts.word_cloud(core.word_frequency(posts))
+            freq = core.word_frequency(posts)
+            fig = charts.word_cloud(freq)
             if fig:
                 show_fig(fig)
+            top5 = sorted(freq.items(), key=lambda x: x[1], reverse=True)[:5]
+            if top5:
+                most = top5[0][1]
+                rows = "".join(f'<div class="tw"><span class="r">{i}</span><span class="w">{esc(word)}</span>'
+                               f'<span class="bar"><i style="width:{cnt / most * 100:.0f}%"></i></span><span class="c">{cnt}</span></div>'
+                               for i, (word, cnt) in enumerate(top5, start=1))
+                st.markdown(f'<div class="top-words"><small>자주 나온 단어 TOP 5</small>{rows}</div>', unsafe_allow_html=True)
 
 
 # ------------------------------------------------------------------

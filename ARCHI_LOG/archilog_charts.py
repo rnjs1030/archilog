@@ -88,8 +88,8 @@ def view_strip(counts, title="", size=(9, 1.2)):
 # ------------------------------------------------------------------
 # 2) 관점별 개수 막대그래프 (전체 / 개인)
 # ------------------------------------------------------------------
-def view_bars(counts, title="", highlight=None):
-    fig, ax = plt.subplots(figsize=(7, 3.4), facecolor=IVORY)
+def view_bars(counts, title="", highlight=None, size=(7, 3.4)):
+    fig, ax = plt.subplots(figsize=size, facecolor=IVORY)
     _style(ax)
     values = [counts[n] for n in VIEW_NAMES]
     colors = []
