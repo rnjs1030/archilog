@@ -81,7 +81,7 @@ def view_strip(counts, title="", size=(9, 1.2)):
     ax.set_xticklabels(["0", "50%", "100%"])
     if title:
         ax.set_title(title, loc="left", color=INK, fontsize=11, pad=8)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.3)   # 그래프가 카드 폭을 꽉 채우도록 바깥 여백을 줄임
     return fig
 
 
@@ -108,7 +108,7 @@ def view_bars(counts, title="", highlight=None, size=(7, 3.4)):
     ax.tick_params(axis="x", labelsize=13, labelcolor=INK)
     if title:
         ax.set_title(title, loc="left", color=INK, fontsize=12, pad=10)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.3)   # 그래프가 카드 폭을 꽉 채우도록 바깥 여백을 줄임
     return fig
 
 
@@ -139,7 +139,7 @@ def word_cloud(freq, title=""):
         ax.set_xticks([])
     if title:
         ax.set_title(title, loc="left", color=INK, fontsize=12)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.3)   # 그래프가 카드 폭을 꽉 채우도록 바깥 여백을 줄임
     return fig
 
 

@@ -77,6 +77,10 @@ PATTERNS = [
     "linear-gradient(180deg, #8C8C88, #3A3A38)",
 ]
 
+# 지도 위치 핀 (물방울 모양 + 흰 점)
+PIN_SVG = ('<svg viewBox="0 0 22 30"><path d="M11 29s9-9.6 9-17A9 9 0 0 0 2 12c0 7.4 9 17 9 17z" fill="#111"/>'
+           '<circle cx="11" cy="11.5" r="3.6" fill="#fff"/></svg>')
+
 # 지도 위 핀 위치 (가로 %, 세로 %) — 가운데 카드를 피해서 배치
 PIN_SPOTS = [(9, 32), (84, 58), (28, 20), (71, 26), (19, 66), (92, 22), (34, 86), (66, 86), (10, 88), (90, 86)]
 
@@ -163,11 +167,13 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .mapzone::before { content:""; position:absolute; inset:0; background:var(--map) center / cover no-repeat;
   -webkit-mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%);
           mask-image:radial-gradient(ellipse 64% 62% at center, #000 42%, transparent 100%); }
-/* 사진 핀: 작은 동그라미 (흰 테두리 + 그림자) */
-.pin { position:absolute; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:2.5px solid #fff;
-  box-shadow:0 4px 12px rgba(0,0,0,.22); background-size:cover !important; background-position:center !important;
-  transition:box-shadow .2s; z-index:1; }
-.pin:hover { box-shadow:0 0 0 3px rgba(17,17,17,.85), 0 6px 16px rgba(0,0,0,.25); }
+/* 위치 핀 (누르면 그 기록으로) — 핀 끝이 좌표에 꽂히도록 */
+.pin { position:absolute; width:18px; height:25px; margin:-25px 0 0 -9px; z-index:1; display:block;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.28)); transition:transform .15s ease; transform-origin:50% 100%; }
+.pin svg { width:18px; height:25px; display:block; }
+.pin::after { content:""; position:absolute; left:50%; bottom:-3px; width:12px; height:4px; margin-left:-6px; border-radius:50%;
+  background:rgba(0,0,0,.18); filter:blur(1.2px); }
+.pin:hover { transform:scale(1.18); }
 /* 가운데 카드 (마커에서 튀어나온 말풍선처럼) */
 .feature { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width:270px; background:#fff; border-radius:16px;
   padding:10px 10px 12px 10px; box-shadow:0 18px 44px rgba(0,0,0,.16); text-decoration:none !important; color:@INK@ !important; z-index:3; }
@@ -187,11 +193,11 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 /* 카드 아래 위치 핀 (카드가 이 지점에서 튀어나온 말풍선처럼) */
 .cluster { position:absolute; left:50%; top:calc(47% + 160px); transform:translateX(-50%); width:22px; height:30px; z-index:2;
   filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
-.cluster svg { width:22px; height:30px; display:block; }
+.cluster svg { width:22px; height:30px; display:block; }   /* 가운데 카드용 핀은 조금 더 크게 */
 .cluster::after { content:""; position:absolute; left:50%; bottom:-4px; width:14px; height:5px; margin-left:-7px; border-radius:50%;
   background:rgba(0,0,0,.18); filter:blur(1.5px); }
 @media (prefers-reduced-motion: reduce) { .pin { transition:none; } }
-@media (max-width: 700px) { .mapzone { height:460px; } .pin { width:32px; height:32px; margin:-16px 0 0 -16px; } }
+@media (max-width: 700px) { .mapzone { height:460px; } }
 
 /* ===== 숫자 줄 ===== */
 .stats-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px 24px;
@@ -256,10 +262,11 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .st-key-card_me, .st-key-card_words { min-height:580px; }
 
 /* 시선이 가장 갈린 건물 — 순위 목록 (줄 전체를 누르면 그 기록으로) */
-.rank { display:block; padding:16px 14px; margin:0 -14px; border-radius:16px; text-decoration:none !important; color:@INK@ !important;
+.rank { display:block; padding:16px 0; margin:0; border-radius:0; text-decoration:none !important; color:@INK@ !important;
   transition:background .15s; }
 .rank + .rank { border-top:1px solid @LINE@; }
-.rank:hover { background:@SOFT@; }
+.rank:hover .tt b { text-decoration:underline; }
+.rank:hover .th { box-shadow:0 0 0 2px @INK@; }
 .rk-top { display:flex; align-items:center; gap:12px; }
 .rk { flex:0 0 26px; height:26px; border-radius:8px; background:@INK@; color:#fff; font-size:13px; font-weight:700;
   display:flex; align-items:center; justify-content:center; }
@@ -759,7 +766,7 @@ def page_feed():
         pins = ""
         for (x, y), p in zip(PIN_SPOTS, posts[1:]):
             pins += (f'<a class="pin" href="?post={p["id"]}" target="_self" title="{esc(p["title"])}" '
-                     f'style="left:{x}%;top:{y}%;background:{background_of(p, 1, 160)}"></a>')
+                     f'style="left:{x}%;top:{y}%">{PIN_SVG}</a>')
         div_score = core.diversity_score(core.post_view_distribution(latest))
         ICON_PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
         ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
@@ -775,7 +782,7 @@ def page_feed():
                    f'<div class="sep"></div>'
                    f'<div class="row"><span class="price">{div_score}<em>/100 다양성</em></span>'
                    f'<span class="go">열어보기</span></div></a>'
-                   f'<div class="cluster" title="최신 기록 위치"><svg viewBox="0 0 22 30"><path d="M11 29s9-9.6 9-17A9 9 0 0 0 2 12c0 7.4 9 17 9 17z" fill="#111"/><circle cx="11" cy="11.5" r="3.6" fill="#fff"/></svg></div>')
+                   f'<div class="cluster" title="최신 기록 위치">{PIN_SVG}</div>')
         st.markdown(f'<div class="mapzone" style="--map:url(\'{map_data_uri()}\')">{pins}{feature}</div>',
                     unsafe_allow_html=True)
 
