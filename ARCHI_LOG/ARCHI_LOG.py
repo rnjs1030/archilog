@@ -785,6 +785,11 @@ header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 .one-line { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 [data-testid="stColumn"] { min-width:0; }   /* 긴 글자가 있어도 칸이 화면 밖으로 밀리지 않게 */
 section[data-testid="stSidebar"] button p { color:@INK@ !important; }   /* 메뉴 글씨는 항상 검은색 */
+/* 상세: 큰 사진과 건물 정보 카드를 같은 높이로 */
+.st-key-detail_cover img, .st-key-detail_cover .ph { height:440px !important; width:100% !important; object-fit:cover;
+  aspect-ratio:auto !important; border-radius:16px; }
+.st-key-card_info { min-height:440px; box-sizing:border-box; }
+@media (max-width: 640px) { .st-key-detail_cover img, .st-key-detail_cover .ph { height:260px !important; } .st-key-card_info { min-height:0; } }
 .site-foot b { color:@INK@; font-weight:700; }
 .st-key-feed_sort button { border-color:@LINE@ !important; background:#fff !important; }
 .st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) { background:@INK@ !important; border-color:@INK@ !important; }
@@ -1701,13 +1706,15 @@ def page_detail():
     with left:
         found = [image_path(n) for n in post["images"] if image_path(n)]
         if found:
-            st.image(thumbnail(found[0], 16 / 10, 1600), width="stretch")   # 가로 비율로 맞춰 자름
+            with st.container(key="detail_cover"):                        # 오른쪽 건물 정보 카드와 높이를 맞춤
+                st.image(thumbnail(found[0], 16 / 10, 1600), width="stretch")
             if len(found) > 1:
                 thumbs = st.columns(min(len(found) - 1, 4))
                 for col, path in zip(thumbs, found[1:5]):
                     col.image(thumbnail(path, 1), width="stretch")
         else:
-            show_cover(post, ratio=16 / 10)
+            with st.container(key="detail_cover"):
+                show_cover(post, ratio=16 / 10)
         st.markdown(f'<div class="gap-m"></div><div class="body">{esc(post["content"])}</div>'
                     f'<div style="margin-top:16px">{tags_html(post["tags"])}</div>', unsafe_allow_html=True)
     with right:
@@ -1765,12 +1772,29 @@ def page_detail():
     with st.expander("이 기록 수정 · 삭제"):
         with st.form(f"edit_{post['id']}"):
             title = st.text_input("제목", post["title"])
+            c1, c2, c3 = st.columns(3)
+            building = c1.text_input("건물 이름", post["building"])
+            architect = c2.text_input("건축가", post["architect"])
+            location = c3.text_input("위치", post["location"])
+            category = st.selectbox("건물 유형", CATEGORIES,
+                                    index=CATEGORIES.index(post["category"]) if post["category"] in CATEGORIES else 0)
             content = st.text_area("본문", post["content"], height=200)
             tags = st.text_input("태그 (쉼표로 구분)", ", ".join(post["tags"]))
             my_view = st.selectbox("작성자의 시선", VIEW_NAMES, index=VIEW_NAMES.index(post["my_view"]))
+            new_files = st.file_uploader("사진 추가 (여러 장 가능)", type=["jpg", "jpeg", "png", "webp"],
+                                         accept_multiple_files=True, key=f"edit_files_{post['id']}_{st.session_state.get('edit_round', 0)}")
+            replace = st.checkbox("기존 사진은 지우고 새 사진으로 바꾸기", disabled=not post["images"])
             if st.form_submit_button("수정 저장", type="primary"):
                 try:
-                    edit_post(posts, post["id"], title=title, content=content, tags_text=tags, my_view=my_view)
+                    edit_post(posts, post["id"], title=title, content=content, tags_text=tags, my_view=my_view,
+                                   building=building, architect=architect, location=location, category=category)
+                    if new_files:
+                        if replace:
+                            post["images"] = []
+                        for f in new_files:                                   # 새 사진을 저장하고 목록에 추가
+                            name, data = upright_bytes(f)
+                            post["images"].append(save_image(name, data, post["id"]))
+                    st.session_state.edit_round = st.session_state.get("edit_round", 0) + 1   # 사진 칸 비우기
                     commit("수정했습니다.")
                     st.rerun()
                 except ValueError as e:
