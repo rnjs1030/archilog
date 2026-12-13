@@ -732,7 +732,6 @@ MENU = [("FEED", "홈"), ("WRITE", "기록하기"), ("SEARCH", "찾아보기"),
 current = "FEED" if st.session_state.page == "DETAIL" else st.session_state.page
 
 with st.sidebar:
-    st.markdown('<div class="side-title">MENU</div>', unsafe_allow_html=True)
     for page, label in MENU:
         if st.button(label, key=f"side_{page}", width="stretch",
                      type="primary" if page == current else "secondary"):
