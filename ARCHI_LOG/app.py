@@ -118,6 +118,8 @@ section[data-testid="stSidebar"] button p { color:@INK@ !important; }   /* 메�
   aspect-ratio:auto !important; border-radius:16px; }
 .st-key-card_info { min-height:440px; box-sizing:border-box; }
 @media (max-width: 640px) { .st-key-detail_cover img, .st-key-detail_cover .ph { height:260px !important; } .st-key-card_info { min-height:0; } }
+.st-key-like_on [data-testid="stIconMaterial"] { color:transparent !important; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Cpath fill='%23E5484D' d='M14 22C10 18.6 0 12.6 0 6.4 0 2.8 2.9 0 6.6 0 9.8 0 12.4 1.9 14 4.4 15.6 1.9 18.2 0 21.4 0 25.1 0 28 2.8 28 6.4 28 12.6 18 18.6 14 22Z'/%3E%3C/svg%3E") center / 86% auto no-repeat; }   /* 좋아요 누른 뒤: 꽉 찬 빨간 하트 */
+.st-key-like_on button, .st-key-like_off button { border-color:@LINE@ !important; }   /* 좋아요 누른 하트 */
 .site-foot b { color:@INK@; font-weight:700; }
 .st-key-feed_sort button { border-color:@LINE@ !important; background:#fff !important; }
 .st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) { background:@INK@ !important; border-color:@INK@ !important; }
@@ -1020,13 +1022,17 @@ def page_detail():
                 '<div class="gap"></div>', unsafe_allow_html=True)
 
     liked = post["id"] in st.session_state.liked
-    if st.button(f"좋아요 {post.get('likes', 0)}", key="like_btn",
-                 icon=":material/favorite:" if liked else ":material/favorite_border:",
-                 type="primary" if liked else "secondary", disabled=liked):
-        core.like_post(posts, post["id"])
-        st.session_state.liked.add(post["id"])        # 같은 사람이 여러 번 누르지 않게 (set)
-        commit("좋아요를 남겼습니다.")
-        st.rerun()
+    with st.container(key="like_on" if liked else "like_off"):     # 누른 뒤에는 하트만 빨간색 (CSS)
+        clicked = st.button(f"좋아요 {post.get('likes', 0)}", key="like_btn",
+                            icon=":material/favorite:" if liked else ":material/favorite_border:")
+    if clicked:
+        if liked:
+            st.toast("이미 좋아요를 눌렀어요.")
+        else:
+            core.like_post(posts, post["id"])
+            st.session_state.liked.add(post["id"])        # 같은 사람이 여러 번 누르지 않게 (set)
+            commit("좋아요를 남겼습니다.")
+            st.rerun()
     st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
 
     left, right = st.columns([1.6, 1], gap="large")
