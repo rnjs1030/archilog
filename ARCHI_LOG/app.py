@@ -106,6 +106,7 @@ header[data-testid="stHeader"] * { pointer-events:none !important; }
 header[data-testid="stHeader"] button, header[data-testid="stHeader"] a,
 header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 [data-testid="InputInstructions"] { display:none; }
+.stElementContainer:has(> iframe[height="0"]), iframe[height="0"] { display:none; }
 [data-testid="stMainBlockContainer"] { max-width:1200px; padding:18px 40px 90px 40px; }
 
 /* ===== 한국어 줄바꿈: 단어 중간에서 끊기지 않게 ===== */
@@ -216,9 +217,8 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .ph { width:100%; border-radius:16px; display:flex; align-items:flex-end; padding:16px; color:#fff; font-size:16px; font-weight:600; }
 .big { font-size:46px; font-weight:600; letter-spacing:-0.03em; line-height:1; color:@INK@; }
 .st-key-soft_views, .st-key-soft_score { min-height:250px; justify-content:space-between; gap:18px !important; }
-.st-key-soft_views { justify-content:flex-start !important; gap:16px !important; }
-.st-key-soft_views .chipgrid.plain { margin:16px 0 10px 0; }
-.st-key-soft_views .desc { margin-top:8px !important; }
+.st-key-soft_views { justify-content:space-between !important; }
+.st-key-soft_views .card-title { min-height:40px; display:flex; align-items:center; }   /* 옆 카드의 아이콘 줄과 같은 높이 */
 .soft-head { display:flex; align-items:center; gap:12px; }
 .soft-head i { font-style:normal; flex:0 0 40px; height:40px; border-radius:12px; background:@INK@; color:#fff; display:flex;
   align-items:center; justify-content:center; font-size:16px; }
@@ -226,8 +226,9 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .chipgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
 .chipgrid .view { justify-content:center; background:#FFFFFF; padding:8px 4px; border-radius:12px; }
 /* 예전 모양: 칸 없이 점 + 글자, 3칸씩 고르게 */
-.chipgrid.plain { gap:14px 8px; padding:0 2px; }
-.chipgrid.plain .view { justify-content:flex-start; background:transparent; padding:0; border-radius:0; font-size:14px; }
+/* 예전 모양(점 + 글자) — 카드 폭을 3등분해서 칸마다 정가운데 */
+.chipgrid.plain { grid-template-columns:repeat(3, 1fr); gap:22px 0; padding:4px 0; }
+.chipgrid.plain .view { justify-content:center; background:transparent; padding:0; border-radius:0; font-size:14.5px; }
 .chipgrid.plain .view i { width:9px; height:9px; }
 .score-row { display:flex; align-items:flex-end; gap:14px; }
 .score-row .big { font-size:52px; }
@@ -388,6 +389,17 @@ section[data-testid="stSidebar"] > [data-testid="stSidebarContent"] { background
 
 
 st.markdown(build_css(), unsafe_allow_html=True)
+
+# 크롬 자동 번역이 '맥락'을 '요소'처럼 다른 단어로 바꾸지 않도록 페이지에 '번역하지 말 것' 표시를 단다
+import streamlit.components.v1 as components
+components.html("""<script>
+const d = window.parent.document;
+d.documentElement.setAttribute('translate', 'no');
+d.documentElement.classList.add('notranslate');
+if (!d.querySelector('meta[name="google"]')) {
+  const m = d.createElement('meta'); m.name = 'google'; m.content = 'notranslate'; d.head.appendChild(m);
+}
+</script>""", height=0)
 
 # ------------------------------------------------------------------
 # 상태 관리
