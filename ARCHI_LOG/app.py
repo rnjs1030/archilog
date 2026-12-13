@@ -111,7 +111,7 @@ header[data-testid="stHeader"] button * { pointer-events:auto !important; }
   flex-wrap:wrap; gap:10px; font-size:13px; color:@SUB@; }
 .heart { display:inline-block; vertical-align:-1px; margin-right:4px; }
 .one-line { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-[data-testid="stColumn"] { min-width:0; }   /* 긴 글자가 있어도 칸이 화면 밖으로 밀리지 않게 */
+@media (min-width: 641px) { [data-testid="stColumn"] { min-width:0; } }   /* 넓은 화면에서만: 긴 글자가 칸을 밀어내지 않게 (휴대폰은 한 줄씩 쌓임) */
 section[data-testid="stSidebar"] button p { color:@INK@ !important; }   /* 메뉴 글씨는 항상 검은색 */
 /* 상세: 큰 사진과 건물 정보 카드를 같은 높이로 */
 .st-key-detail_cover img, .st-key-detail_cover .ph { height:440px !important; width:100% !important; object-fit:cover;
