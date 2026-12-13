@@ -1,5 +1,5 @@
 """
-ARCHI.LOG 시각화  [12강 데이터시각화 — Matplotlib, WordCloud]
+LAYER. 시각화  [12강 데이터시각화 — Matplotlib, WordCloud]
 모든 함수는 matplotlib Figure 를 돌려준다 → Streamlit(st.pyplot)과 터미널(plt.show) 양쪽에서 사용.
 """
 

@@ -1,5 +1,5 @@
 """
-ARCHI.LOG — 같은 건물, 다른 시선
+LAYER. — 같은 건물, 다른 시선
 실행:  py -m streamlit run app.py
 
 이 파일은 '화면'만 담당한다 (Streamlit).
@@ -39,7 +39,7 @@ def make_favicon(size=128):
     return img
 
 
-st.set_page_config(page_title="ARCHI.LOG", page_icon=make_favicon(), layout="wide",
+st.set_page_config(page_title="LAYER.", page_icon=make_favicon(), layout="wide",
                    initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------
@@ -761,11 +761,11 @@ with st.sidebar:
                      type="primary" if page == current else "secondary"):
             go(page)
             st.rerun()
-    st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>ARCHI.LOG · 같은 건물, 다른 시선</small></div>',
+    st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>LAYER. · 같은 건물, 다른 시선</small></div>',
                 unsafe_allow_html=True)
 
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="large"):
-    st.markdown('<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#111"/><rect x="8" y="8" width="7" height="16" fill="#fff"/><rect x="17" y="14" width="7" height="10" fill="#fff"/><rect x="10" y="11" width="3" height="1" fill="#111"/><rect x="10" y="14" width="3" height="1" fill="#111"/><rect x="10" y="17" width="3" height="1" fill="#111"/></svg>ARCHI.LOG</div>', unsafe_allow_html=True, width="content")
+    st.markdown('<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#111"/><rect x="8" y="8" width="7" height="16" fill="#fff"/><rect x="17" y="14" width="7" height="10" fill="#fff"/><rect x="10" y="11" width="3" height="1" fill="#111"/><rect x="10" y="14" width="3" height="1" fill="#111"/><rect x="10" y="17" width="3" height="1" fill="#111"/></svg>LAYER.</div>', unsafe_allow_html=True, width="content")
     st.space("stretch")                                  # 로고와 버튼 사이를 벌림
     if st.button("＋ 기록하기", key="top_cta", type="primary", width="content"):
         go("WRITE")
@@ -896,12 +896,12 @@ def page_feed():
     st.markdown('<div class="gap-l"></div>', unsafe_allow_html=True)
     left, right = st.columns([1, 1.25], gap="large")
     with left:
-        st.markdown('<div class="eyebrow">왜 ARCHI.LOG인가요</div>'
+        st.markdown('<div class="eyebrow">왜 LAYER.인가요</div>'
                     '<div class="sec-title">같은 건물을 다르게 보는,<br>우리만의 건축 기록장</div>'
                     '<div class="gap-m"></div>'
                     '<p class="desc">건축 레퍼런스는 SNS 저장함, 사진 폴더, 메모장에 흩어지기 쉽습니다. '
-                    'ARCHI.LOG는 내가 직접 보고 찍은 건축을 한곳에 모으고, 같은 건물을 다른 사람은 '
-                    '어떻게 봤는지 나란히 비교할 수 있게 해 줍니다.</p>', unsafe_allow_html=True)
+                    'LAYER.는 내가 직접 보고 찍은 건축을 한곳에 모으고, 그 위에 다른 사람의 시선을 '
+                    '한 겹씩 쌓아 같은 건물이 어떻게 다르게 보이는지 나란히 비교하게 해 줍니다.</p>', unsafe_allow_html=True)
         if st.button("지금 기록하기  →", key="intro_cta", type="primary"):
             go("WRITE")
             st.rerun()
@@ -1292,6 +1292,6 @@ toTop(); setTimeout(toTop, 60); setTimeout(toTop, 250);
 pages[st.session_state.page]()
 
 # 모든 화면 맨 아래 공통 푸터
-st.markdown(f'<div class="site-foot"><span><b>ARCHI.LOG</b> &nbsp;같은 건물, 다른 시선</span>'
+st.markdown(f'<div class="site-foot"><span><b>LAYER.</b> &nbsp;같은 건물, 다른 시선</span>'
             f'<span>© 2026 {esc(STUDENT_LABEL)} · AI기반프로그래밍입문 기말 프로젝트</span></div>',
             unsafe_allow_html=True)
