@@ -782,6 +782,9 @@ header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 .site-foot { margin-top:80px; padding:26px 0 0 0; border-top:1px solid @LINE@; display:flex; justify-content:space-between;
   flex-wrap:wrap; gap:10px; font-size:13px; color:@SUB@; }
 .heart { display:inline-block; vertical-align:-1px; margin-right:4px; }
+.one-line { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-testid="stColumn"] { min-width:0; }   /* 긴 글자가 있어도 칸이 화면 밖으로 밀리지 않게 */
+section[data-testid="stSidebar"] button p { color:@INK@ !important; }   /* 메뉴 글씨는 항상 검은색 */
 .site-foot b { color:@INK@; font-weight:700; }
 .st-key-feed_sort button { border-color:@LINE@ !important; background:#fff !important; }
 .st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) { background:@INK@ !important; border-color:@INK@ !important; }
@@ -1123,6 +1126,18 @@ def esc(text):
     return html.escape(str(text))
 
 
+@st.cache_data(show_spinner=False)
+def word_cloud_png(items):
+    """워드클라우드를 PNG로 만들어 저장해 둔다. 단어가 그대로면 다시 그리지 않아 화면이 바로 뜬다."""
+    fig = word_cloud(dict(items))
+    if fig is None:
+        return None
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return buf.getvalue()
+
+
 def show_fig(fig):
     st.pyplot(fig, width="stretch")
     plt.close(fig)
@@ -1398,7 +1413,15 @@ def background_of(post, ratio=16 / 9, width=1000):
     path = first_photo(post)
     if path:
         return f"url('{photo_data_uri(path, ratio, width)}')"
-    return PATTERNS[post["id"] % len(PATTERNS)]
+    # 사진이 없으면 기록마다 다른 흰 건축 모형 그림 (아래쪽은 글자가 보이게 살짝 어둡게)
+    return (f"linear-gradient(to top, rgba(17,17,17,.62), rgba(17,17,17,0) 58%),"
+            f"url('{model_cover_uri(post['id'])}') center / cover")
+
+
+@st.cache_data(show_spinner=False)
+def model_cover_uri(seed):
+    """지도와 같은 방법으로, 기록 번호마다 다른 배치의 흰 건축 모형 그림을 만든다 (한 번 만들면 저장해 둠)"""
+    return map_data_uri(720, 540, seed=100 + seed)[0]
 
 
 def show_cover(post, ratio=4 / 3):
@@ -1406,7 +1429,7 @@ def show_cover(post, ratio=4 / 3):
     if path:
         st.image(thumbnail(path, ratio), width="stretch")
         return
-    st.markdown(f'<div class="ph" style="background:{PATTERNS[post["id"] % len(PATTERNS)]};'
+    st.markdown(f'<div class="ph" style="background:{background_of(post, ratio)};'
                 f'aspect-ratio:{ratio}">{esc(post["building"] or post["title"])}</div>', unsafe_allow_html=True)
 
 
@@ -1461,8 +1484,8 @@ def post_card(post, key):
     with st.container(key=f"tile_{key}_{post['id']}"):
         show_cover(post, ratio=4 / 3)
         meta = " · ".join(x for x in [post["building"] or post["location"], post["architect"]] if x)
-        st.markdown(f'<div class="card-title" style="margin:12px 4px 0 4px">{esc(post["title"])}</div>'
-                    f'<div class="meta" style="margin:0 4px">{esc(meta)}</div>'
+        st.markdown(f'<div class="card-title one-line" style="margin:12px 4px 0 4px">{esc(post["title"])}</div>'
+                    f'<div class="meta one-line" style="margin:0 4px">{esc(meta) or "&nbsp;"}</div>'
                     f'<div style="margin:10px 4px 6px 4px">{view_badge(post["my_view"])} '
                     f'<span class="meta">&nbsp;시선 {len(post["comments"])} · {HEART}{post.get("likes", 0)}</span></div>',
                     unsafe_allow_html=True)
@@ -1914,9 +1937,9 @@ def page_insight():
             st.markdown('<div class="card-title">한 단어로 본 건축</div>'
                         '<p class="meta">태그와 시선의 ‘한 단어’ · 클수록 자주 등장 (WordCloud)</p>', unsafe_allow_html=True)
             freq = word_frequency(posts)
-            fig = word_cloud(freq)
-            if fig:
-                show_fig(fig)
+            png = word_cloud_png(tuple(sorted(freq.items())))
+            if png:
+                st.image(png, width="stretch")
             top5 = sorted(freq.items(), key=lambda x: x[1], reverse=True)[:5]
             if top5:
                 most = top5[0][1]
