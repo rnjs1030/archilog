@@ -144,6 +144,39 @@ def find_post(posts, post_id):
     return None
 
 
+def like_post(posts, post_id):
+    """좋아요 수를 1 올린다. 예전에 만든 기록에는 likes 가 없으므로 get 으로 0부터 시작"""
+    post = find_post(posts, post_id)
+    if post is None:
+        raise KeyError(f"{post_id}번 게시물이 없습니다.")
+    post["likes"] = post.get("likes", 0) + 1
+    return post["likes"]
+
+
+SORT_OPTIONS = ["최신순", "시선 많은 순", "좋아요 순"]
+
+
+def _by_id(post):
+    return post["id"]
+
+
+def _by_comments(post):
+    return (len(post["comments"]), post["id"])
+
+
+def _by_likes(post):
+    return (post.get("likes", 0), post["id"])
+
+
+def sort_posts(posts, order="최신순"):
+    """정렬 기준에 맞춰 새 리스트를 돌려준다 (sorted + key + reverse)"""
+    if order == "시선 많은 순":
+        return sorted(posts, key=_by_comments, reverse=True)
+    if order == "좋아요 순":
+        return sorted(posts, key=_by_likes, reverse=True)
+    return sorted(posts, key=_by_id, reverse=True)
+
+
 def edit_post(posts, post_id, **changes):
     """바꾸고 싶은 항목만 골라서 수정한다.  예) edit_post(posts, 3, title='새 제목')"""
     post = find_post(posts, post_id)

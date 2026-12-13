@@ -204,6 +204,39 @@ def find_post(posts, post_id):
     return None
 
 
+def like_post(posts, post_id):
+    """좋아요 수를 1 올린다. 예전에 만든 기록에는 likes 가 없으므로 get 으로 0부터 시작"""
+    post = find_post(posts, post_id)
+    if post is None:
+        raise KeyError(f"{post_id}번 게시물이 없습니다.")
+    post["likes"] = post.get("likes", 0) + 1
+    return post["likes"]
+
+
+SORT_OPTIONS = ["최신순", "시선 많은 순", "좋아요 순"]
+
+
+def _by_id(post):
+    return post["id"]
+
+
+def _by_comments(post):
+    return (len(post["comments"]), post["id"])
+
+
+def _by_likes(post):
+    return (post.get("likes", 0), post["id"])
+
+
+def sort_posts(posts, order="최신순"):
+    """정렬 기준에 맞춰 새 리스트를 돌려준다 (sorted + key + reverse)"""
+    if order == "시선 많은 순":
+        return sorted(posts, key=_by_comments, reverse=True)
+    if order == "좋아요 순":
+        return sorted(posts, key=_by_likes, reverse=True)
+    return sorted(posts, key=_by_id, reverse=True)
+
+
 def edit_post(posts, post_id, **changes):
     """바꾸고 싶은 항목만 골라서 수정한다.  예) edit_post(posts, 3, title='새 제목')"""
     post = find_post(posts, post_id)
@@ -745,6 +778,13 @@ header[data-testid="stHeader"] * { pointer-events:none !important; }
 header[data-testid="stHeader"] button, header[data-testid="stHeader"] a,
 header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 [data-testid="InputInstructions"] { display:none; }
+[data-testid="stMainMenu"], [data-testid="stAppDeployButton"], [data-testid="stToolbarActions"] { display:none !important; }  /* 오른쪽 위 ⋮ 숨김 */
+.site-foot { margin-top:80px; padding:26px 0 0 0; border-top:1px solid @LINE@; display:flex; justify-content:space-between;
+  flex-wrap:wrap; gap:10px; font-size:13px; color:@SUB@; }
+.site-foot b { color:@INK@; font-weight:700; }
+.st-key-feed_sort button { border-color:@LINE@ !important; background:#fff !important; }
+.st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) { background:@INK@ !important; border-color:@INK@ !important; }
+.st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]), .st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) * { color:#fff !important; }
 .stElementContainer:has(> iframe[height="0"]), iframe[height="0"] { display:none; }
 [data-testid="stMainBlockContainer"] { max-width:1200px; padding:18px 40px 90px 40px; }
 
@@ -769,6 +809,7 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .page-title { font-size:clamp(30px, 3.5vw, 44px); font-weight:600; line-height:1.2; letter-spacing:-0.035em; color:@INK@; margin:0; }
 .page-sub { font-size:16px; color:@SUB@; margin-top:10px; line-height:1.65; }
 .desc { font-size:15.5px; line-height:1.8; color:@SUB@; }
+.num { font-size:1.16em; line-height:1; vertical-align:-0.04em; margin-right:1px; }
 .card-title { font-size:17px; font-weight:600; color:@INK@; letter-spacing:-0.01em; line-height:1.4; }
 .meta { font-size:14px; color:@SUB@; line-height:1.6; }
 .body { font-size:17px; line-height:1.95; white-space:pre-wrap; color:@INK@; max-width:68ch; }
@@ -780,6 +821,7 @@ h1, h2, h3, h4 { color:@INK@ !important; font-weight:700 !important; letter-spac
 .st-key-topnav .stButton { margin:0; }
 .st-key-top_cta button { min-height:44px; padding:0 22px !important; }
 .logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; letter-spacing:-0.01em; color:@INK@; }
+.logo svg { flex:0 0 30px; display:block; }
 .logo i { font-style:normal; width:30px; height:30px; border-radius:9px; background:@INK@; color:#fff; display:flex;
   align-items:center; justify-content:center; font-size:13px; font-weight:800; }
 
@@ -867,8 +909,8 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 /* 예전 모양: 칸 없이 점 + 글자, 3칸씩 고르게 */
 /* 예전 모양(점 + 글자) — 카드 폭을 3등분해서 칸마다 정가운데 */
 .chipgrid.plain { grid-template-columns:repeat(3, 1fr); gap:22px 0; padding:4px 0; }
-.chipgrid.plain .view { justify-content:center; background:transparent; padding:0; border-radius:0; font-size:14.5px; }
-.chipgrid.plain .view i { width:9px; height:9px; }
+.chipgrid.plain .view { justify-content:center; background:transparent; padding:0; border-radius:0; font-size:16px; gap:7px; }
+.chipgrid.plain .view i { width:10px; height:10px; }
 .score-row { display:flex; align-items:flex-end; gap:14px; }
 .score-row .big { font-size:52px; }
 .score-row small { font-size:14px; color:@SUB@; padding-bottom:8px; }
@@ -939,9 +981,9 @@ div[class*="st-key-tile"]:hover { box-shadow:0 16px 36px rgba(0,0,0,.09); border
 .feat-row > i { font-style:normal; flex:0 0 42px; height:42px; border-radius:12px; background:@INK@; color:#fff; display:flex;
   align-items:center; justify-content:center; font-size:17px; }
 .step { display:flex; gap:16px; padding:18px 0; border-bottom:1px solid @LINE@; }
-.step > i { font-style:normal; flex:0 0 40px; height:40px; border-radius:50%; background:@INK@; color:#fff; display:flex;
-  align-items:center; justify-content:center; font-size:15px; font-weight:700; }
-.step b { font-size:17px; } .step p { margin:4px 0 0 0; font-size:15px; color:@SUB@; line-height:1.7; }
+.step > i { font-style:normal; flex:0 0 32px; height:32px; border-radius:50%; background:@INK@; color:#fff; display:flex;
+  align-items:center; justify-content:center; font-size:15px; margin-top:-2px; font-weight:700; }
+.step b { font-size:17px; } .step p { margin:4px 0 0 0; font-size:15px; color:@SUB@; line-height:1.7; text-wrap:balance; }
 .cmt { display:flex; gap:14px; padding:16px 0; border-bottom:1px solid @LINE@; }
 .cmt > i { font-style:normal; flex:0 0 40px; height:40px; border-radius:50%; background:@SOFT@; color:@INK@; display:flex;
   align-items:center; justify-content:center; font-weight:700; }
@@ -1008,13 +1050,13 @@ section[data-testid="stSidebar"] > [data-testid="stSidebarContent"] { background
   position:fixed !important; top:16px; left:18px; z-index:1001; }
 [data-testid="stExpandSidebarButton"] { position:fixed !important; top:16px !important; left:18px !important; z-index:1001; }
 [data-testid="stSidebarCollapseButton"] button, button[data-testid="stExpandSidebarButton"] {
-  display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:44px !important;
-  min-width:124px; padding:0 22px !important; border-radius:999px !important; background:@SOFT@ !important;
+  display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:38px !important;
+  min-width:104px; padding:0 16px !important; border-radius:999px !important; background:@SOFT@ !important;
   border:1px solid @LINE@ !important; }
 [data-testid="stSidebarCollapseButton"] button:hover, button[data-testid="stExpandSidebarButton"]:hover { background:#ECECEA !important; }
 [data-testid="stSidebarCollapseButton"] button > span, button[data-testid="stExpandSidebarButton"] > span { display:none !important; }
 [data-testid="stSidebarCollapseButton"] button::after, button[data-testid="stExpandSidebarButton"]::after {
-  content:"☰  MENU"; white-space:pre; font-size:14px; font-weight:600; letter-spacing:.14em; color:@INK@; }
+  content:"☰  MENU"; white-space:pre; font-size:12.5px; font-weight:600; letter-spacing:.14em; color:@INK@; }
 @media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding:76px 16px 60px 16px; } .st-key-topnav { padding-left:0; } }
 
 @PILLS@
@@ -1046,6 +1088,7 @@ if (!d.querySelector('meta[name="google"]')) {
 st.session_state.setdefault("page", "FEED")
 st.session_state.setdefault("post_id", None)
 st.session_state.setdefault("form_round", 0)
+st.session_state.setdefault("liked", set())      # 이번 접속에서 좋아요 누른 기록 번호
 
 # 화면이 바뀔 때마다 파일에서 새로 읽는다.
 # → 링크로 여러 사람이 동시에 접속해도 다른 사람이 방금 남긴 글·시선이 보이고,
@@ -1072,6 +1115,7 @@ def commit(message=None):
 def go(page, post_id=None):
     st.session_state.page = page
     st.session_state.post_id = post_id
+    st.session_state.nav_seq = st.session_state.get("nav_seq", 0) + 1   # 화면이 바뀌었다는 표시 → 맨 위로
 
 
 def esc(text):
@@ -1393,7 +1437,7 @@ with st.sidebar:
                 unsafe_allow_html=True)
 
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="large"):
-    st.markdown('<div class="logo"><i>A</i>ARCHI.LOG</div>', unsafe_allow_html=True, width="content")
+    st.markdown('<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#111"/><rect x="8" y="8" width="7" height="16" fill="#fff"/><rect x="17" y="14" width="7" height="10" fill="#fff"/><rect x="10" y="11" width="3" height="1" fill="#111"/><rect x="10" y="14" width="3" height="1" fill="#111"/><rect x="10" y="17" width="3" height="1" fill="#111"/></svg>ARCHI.LOG</div>', unsafe_allow_html=True, width="content")
     st.space("stretch")                                  # 로고와 버튼 사이를 벌림
     if st.button("＋ 기록하기", key="top_cta", type="primary", width="content"):
         go("WRITE")
@@ -1413,7 +1457,7 @@ def post_card(post, key):
         st.markdown(f'<div class="card-title" style="margin:12px 4px 0 4px">{esc(post["title"])}</div>'
                     f'<div class="meta" style="margin:0 4px">{esc(meta)}</div>'
                     f'<div style="margin:10px 4px 6px 4px">{view_badge(post["my_view"])} '
-                    f'<span class="meta">&nbsp;시선 {len(post["comments"])}</span></div>',
+                    f'<span class="meta">&nbsp;시선 {len(post["comments"])} · ♥ {post.get("likes", 0)}</span></div>',
                     unsafe_allow_html=True)
         if st.button("열어보기 →", key=f"open_{key}_{post['id']}", width="stretch"):
             go("DETAIL", post["id"])
@@ -1532,7 +1576,7 @@ def page_feed():
         with a:
             with st.container(key="soft_views"):
                 chips = "".join(view_badge(v) for v in VIEW_NAMES)
-                st.markdown('<div class="card-title" style="font-size:18px">6가지 관점</div>', unsafe_allow_html=True)
+                st.markdown('<div class="card-title" style="font-size:18px"><span class="num">6</span>가지 관점</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="chipgrid plain">{chips}</div>', unsafe_allow_html=True)
                 st.markdown('<p class="desc" style="font-size:14px;margin:0">건축 비평에서 쓰는 기준으로 '
                             '내가 무엇을 먼저 봤는지 고릅니다.</p>', unsafe_allow_html=True)
@@ -1575,20 +1619,22 @@ def page_feed():
 
     # --- 아카이브 ---
     st.markdown('<div class="gap-l"></div>', unsafe_allow_html=True)
-    a, b = st.columns([1, 1.5], vertical_alignment="bottom", gap="large")
+    a, b = st.columns([1, 1.5], vertical_alignment="top", gap="large")
     a.markdown('<div class="eyebrow">ARCHIVE</div><div class="sec-title">기록된 건축</div>'
-               '<p class="desc" style="margin-top:10px">직접 보고 기록한 건축들. 관점과 유형으로 골라 볼 수 있어요.</p>',
+               '<p class="desc" style="margin-top:10px">직접 보고 기록한 건축들. 관점과 유형으로 골라&nbsp;볼&nbsp;수&nbsp;있어요.</p>',
                unsafe_allow_html=True)
     with b:
         view = view_picker("작성자의 관점", key="feed_view")
         used = [c for c in CATEGORIES if any(p["category"] == c for p in posts)]
-        category = st.pills("건물 유형", used, key="feed_cat")
+        r1, r2 = st.columns([1, 1], vertical_alignment="bottom")
+        category = r1.pills("건물 유형", used, key="feed_cat")
+        order = r2.segmented_control("정렬", SORT_OPTIONS, key="feed_sort", default="최신순")
     st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
     if not posts:
         st.markdown('<div class="notice">아직 기록이 없습니다. 오른쪽 위 <b>＋ 기록하기</b>로 첫 건축을 올려 보세요.</div>',
                     unsafe_allow_html=True)
     else:
-        card_grid(filter_posts(posts, category or "전체", view or "전체"), key="feed")
+        card_grid(sort_posts(filter_posts(posts, category or "전체", view or "전체"), order or "최신순"), key="feed")
 
 
 # ------------------------------------------------------------------
@@ -1610,6 +1656,15 @@ def page_detail():
                 f'<div class="sec-title">{esc(post["title"])}</div>'
                 f'<p class="desc" style="margin-top:8px">{esc(" · ".join(x for x in [post["building"], post["architect"], post["location"]] if x))}</p>'
                 '<div class="gap"></div>', unsafe_allow_html=True)
+
+    liked = post["id"] in st.session_state.liked
+    if st.button(f"{'♥' if liked else '♡'}  좋아요 {post.get('likes', 0)}", key="like_btn",
+                 type="primary" if liked else "secondary", disabled=liked):
+        like_post(posts, post["id"])
+        st.session_state.liked.add(post["id"])        # 같은 사람이 여러 번 누르지 않게 (set)
+        commit("좋아요를 남겼습니다.")
+        st.rerun()
+    st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
 
     left, right = st.columns([1.6, 1], gap="large")
     with left:
@@ -1870,14 +1925,14 @@ def page_guide():
     page_head("이용 가이드", "처음 왔다면 이것만 읽어 주세요.")
     left, right = st.columns([1, 1], gap="large", vertical_alignment="center")
     with left:
-        steps = [("1", "기록하기", "왼쪽 위 ☰ MENU를 눌러 ‘기록하기’에서 사진과 생각을 올리고, 가장 먼저 보인 관점 하나를 고릅니다."),
-                 ("2", "시선 남기기", "다른 사람의 기록을 열고, 같은 건물이 나에게는 어떻게 보였는지 관점을 골라 남깁니다."),
-                 ("3", "비교하기", "기록마다 시선 분포가 그려지고, ‘시선 분석’에서 전체 경향과 나의 시선을 볼 수 있어요.")]
+        steps = [("1", "기록하기", "왼쪽 위 ☰ MENU에서 ‘기록하기’를 누르고, 사진과 생각을 올려요. 가장 먼저 눈에 들어온 관점&nbsp;하나를 골라 주세요."),
+                 ("2", "시선 남기기", "다른 사람의 기록을 열어 보세요. 같은 건물이 나에게는 어떻게 보였는지 관점을 골라&nbsp;남겨요."),
+                 ("3", "비교하기", "기록마다 시선 분포가 그려져요. ‘시선 분석’에서는 전체 경향과 나의 시선을 한눈에 볼&nbsp;수&nbsp;있어요.")]
         st.markdown("".join(f'<div class="step"><i>{n}</i><div><b>{t}</b><p>{d}</p></div></div>'
                             for n, t, d in steps), unsafe_allow_html=True)
     with right:
         with st.container(key="card_views6"):
-            st.markdown('<div class="card-title">6가지 관점</div><p class="meta">건축 비평에서 쓰는 기준</p>'
+            st.markdown('<div class="card-title"><span class="num">6</span>가지 관점</div><p class="meta">건축 비평에서 쓰는 기준</p>'
                         + "".join(f'<div class="info-row"><span>{view_badge(v)}</span><span>{esc(d)}</span></div>'
                                   for v, d in VIEWS.items()), unsafe_allow_html=True)
     st.markdown('<div class="gap-m"></div><div class="notice">모든 기록과 사진은 이 컴퓨터의 <b>data</b>, <b>images</b> 폴더에 '
@@ -1887,4 +1942,21 @@ def page_guide():
 # ------------------------------------------------------------------
 pages = {"FEED": page_feed, "DETAIL": page_detail, "WRITE": page_write,
          "SEARCH": page_search, "INSIGHT": page_insight, "GUIDE": page_guide}
+# 메뉴로 화면을 바꾸면 스크롤을 맨 위로 올린다 (nav_seq 가 바뀔 때만 스크립트가 다시 실행됨)
+components.html(f"""<script>
+/* nav {st.session_state.get("nav_seq", 0)} */
+const d = window.parent.document;
+const toTop = () => {{
+  window.parent.scrollTo(0, 0);
+  d.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], section.main, .stMain')
+   .forEach(e => e.scrollTop = 0);
+}};
+toTop(); setTimeout(toTop, 60); setTimeout(toTop, 250);
+</script>""", height=0)
+
 pages[st.session_state.page]()
+
+# 모든 화면 맨 아래 공통 푸터
+st.markdown(f'<div class="site-foot"><span><b>ARCHI.LOG</b> &nbsp;같은 건물, 다른 시선</span>'
+            f'<span>© 2026 {esc(STUDENT_LABEL)} · AI기반프로그래밍입문 기말 프로젝트</span></div>',
+            unsafe_allow_html=True)
