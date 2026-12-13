@@ -91,7 +91,7 @@ def build_css():
         color = charts.VIEW_COLORS[view]
         sel = f'[class*="st-key-viewpick"] [role="radiogroup"] > button:nth-of-type({i})'
         pill_rules.append(
-            f'{sel}::before{{content:"";display:inline-block;width:9px;height:9px;'
+            f'{sel}::before{{content:"";display:inline-block;flex:0 0 9px;width:9px;min-width:9px;height:9px;aspect-ratio:1;'
             f'border-radius:50%;background:{color};margin-right:7px;}}')
 
     css = """
