@@ -1434,7 +1434,7 @@ with st.sidebar:
                      type="primary" if page == current else "secondary"):
             go(page)
             st.rerun()
-    st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>LAYER. · 같은 건물, 다른 시선</small></div>',
+    st.markdown(f'<div class="side-foot">{esc(STUDENT_LABEL)}<small>LAYER. · 공간을 기록하고, 시선을 쌓다.</small></div>',
                 unsafe_allow_html=True)
 
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="large"):
@@ -1965,6 +1965,6 @@ toTop(); setTimeout(toTop, 60); setTimeout(toTop, 250);
 pages[st.session_state.page]()
 
 # 모든 화면 맨 아래 공통 푸터
-st.markdown(f'<div class="site-foot"><span><b>LAYER.</b> &nbsp;같은 건물, 다른 시선</span>'
+st.markdown(f'<div class="site-foot"><span><b>LAYER.</b> &nbsp;공간을 기록하고, 시선을 쌓다.</span>'
             f'<span>© 2026 {esc(STUDENT_LABEL)} · AI기반프로그래밍입문 기말 프로젝트</span></div>',
             unsafe_allow_html=True)
