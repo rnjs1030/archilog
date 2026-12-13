@@ -781,6 +781,7 @@ header[data-testid="stHeader"] button * { pointer-events:auto !important; }
 [data-testid="stMainMenu"], [data-testid="stAppDeployButton"], [data-testid="stToolbarActions"] { display:none !important; }  /* 오른쪽 위 ⋮ 숨김 */
 .site-foot { margin-top:80px; padding:26px 0 0 0; border-top:1px solid @LINE@; display:flex; justify-content:space-between;
   flex-wrap:wrap; gap:10px; font-size:13px; color:@SUB@; }
+.heart { display:inline-block; vertical-align:-1px; margin-right:4px; }
 .site-foot b { color:@INK@; font-weight:700; }
 .st-key-feed_sort button { border-color:@LINE@ !important; background:#fff !important; }
 .st-key-feed_sort button:is([aria-checked="true"],[data-selected="true"],[aria-pressed="true"]) { background:@INK@ !important; border-color:@INK@ !important; }
@@ -1450,6 +1451,12 @@ if "flash" in st.session_state:
 # ------------------------------------------------------------------
 # 기록 카드 그리드
 # ------------------------------------------------------------------
+# 가로로 살짝 넓은 하트 (글자 ♥ 대신 SVG로 그려서 모양을 맞춤)
+HEART = ('<svg class="heart" width="12.5" height="11" viewBox="0 0 28 22" preserveAspectRatio="none"><path fill="#E5484D" '
+         'd="M14 22C10 18.6 0 12.6 0 6.4 0 2.8 2.9 0 6.6 0 9.8 0 12.4 1.9 14 4.4 15.6 1.9 18.2 0 21.4 0 '
+         '25.1 0 28 2.8 28 6.4 28 12.6 18 18.6 14 22Z"/></svg>')
+
+
 def post_card(post, key):
     with st.container(key=f"tile_{key}_{post['id']}"):
         show_cover(post, ratio=4 / 3)
@@ -1457,7 +1464,7 @@ def post_card(post, key):
         st.markdown(f'<div class="card-title" style="margin:12px 4px 0 4px">{esc(post["title"])}</div>'
                     f'<div class="meta" style="margin:0 4px">{esc(meta)}</div>'
                     f'<div style="margin:10px 4px 6px 4px">{view_badge(post["my_view"])} '
-                    f'<span class="meta">&nbsp;시선 {len(post["comments"])} · ♥ {post.get("likes", 0)}</span></div>',
+                    f'<span class="meta">&nbsp;시선 {len(post["comments"])} · {HEART}{post.get("likes", 0)}</span></div>',
                     unsafe_allow_html=True)
         if st.button("열어보기 →", key=f"open_{key}_{post['id']}", width="stretch"):
             go("DETAIL", post["id"])
@@ -1658,7 +1665,8 @@ def page_detail():
                 '<div class="gap"></div>', unsafe_allow_html=True)
 
     liked = post["id"] in st.session_state.liked
-    if st.button(f"{'♥' if liked else '♡'}  좋아요 {post.get('likes', 0)}", key="like_btn",
+    if st.button(f"좋아요 {post.get('likes', 0)}", key="like_btn",
+                 icon=":material/favorite:" if liked else ":material/favorite_border:",
                  type="primary" if liked else "secondary", disabled=liked):
         like_post(posts, post["id"])
         st.session_state.liked.add(post["id"])        # 같은 사람이 여러 번 누르지 않게 (set)
